@@ -1,7 +1,10 @@
 # OrangeFox Recovery — Motorola ThinkPhone (bronco)
 
-Device tree for OrangeFox R12 (`fox_16.0`, Android 16 base) on the Motorola
-ThinkPhone (`bronco`, SM8475 / taro).
+Device tree for OrangeFox R12 (`fox_16.0-new` code via the
+`fox_16.0_experimental` manifest, Android 16 base) on the Motorola
+ThinkPhone (`bronco`, SM8475 / taro). The experimental branch is required
+for WLAN: stable `fox_16.0` has no WLAN backend, `fox_16.0-new` ships the
+full `fox_wifi` stack. There is no `fox_17.0`.
 
 - Device: `bronco`, codename `twrp_bronco`
 - Recovery: ramdisk-only image (header v4, 100 MiB, `kernel_size=0`); the
@@ -35,7 +38,7 @@ are used instead.
 
 ## Requirements
 
-- Synced `fox_16.0` checkout (`repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0`, shallow/minimal sync is enough)
+- Synced `fox_16.0_experimental` checkout (`repo init -u https://gitlab.com/OrangeFox/Manifest.git -b fox_16.0_experimental`, shallow/minimal sync is enough)
 - Linux host with the AOSP build dependencies, `zip`, `readelf`
 
 ## Build

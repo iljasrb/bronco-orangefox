@@ -93,10 +93,6 @@ else
     log "$system_dev did not appear"
 fi
 
-# Some TWRP/OrangeFox trees look for prepdecrypt.setpatch before waiting for
-# crypto.ready; publish it for compatibility.
-setprop prepdecrypt.setpatch 1
-
 # Release keymint even when a mount failed: decryption must still be attempted,
 # and crypto-start.sh restarts the TEE/keystore pair after the first pass.
 # Do not wait for qseecomd or the TEE listeners here: keystore2 is started by

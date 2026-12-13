@@ -233,8 +233,9 @@ if [ -e /sys/class/net/wlan0 ]; then
     # that fails unless the directory is owned by wifi.
     chown wifi:wifi /tmp/recovery/sockets
     chmod 0777 /tmp/recovery/sockets
-    # Start the supplicant now so TWRP's WLAN page finds it already running.
-    # The sys.bronco.wlan.up trigger restarts it after a Disable/Enable cycle.
+    # Start the supplicant now so the WLAN UI finds it already running.
+    # Re-enables go through sys.fox.wlan.up (fox_wifi backend), which
+    # re-runs this script via the wlan-bootstrap service.
     setprop ctl.start wpa_supplicant
 else
     log "wlan0 did not appear"

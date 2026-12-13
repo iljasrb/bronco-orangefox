@@ -15,10 +15,10 @@ index ef5247d..a119093 100644
        !PartitionManager.Unmap_Super_Devices(false)) {
      LOGERR("Unable to release logical partitions for fastbootd.\n");
 diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
-index 202ef4a..18e4d18 100755
+index 202ef4a..cc1783e 100755
 --- a/twrpinstall/twinstall.cpp
 +++ b/twrpinstall/twinstall.cpp
-@@ -330,6 +330,19 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
+@@ -330,6 +330,18 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
  	}
     }
  
@@ -31,7 +31,6 @@ index 202ef4a..18e4d18 100755
 +   if (unmount_vendor && PartitionManager.Is_Mounted_By_Path("/vendor") &&
 +       TWFunc::Path_Exists("/system/bin/release-mounts.sh")) {
 +		TWFunc::Exec_Cmd("/system/bin/sh /system/bin/release-mounts.sh");
-+		DataManager::SetValue(TW_UNMOUNT_VENDOR, 0);
 +		unmount_vendor = 0;
 +   }
 +

@@ -22,7 +22,6 @@ if /system/bin/format-pending.sh take; then
     # /data is a plain f2fs now and /metadata is blank: nothing to decrypt, so
     # skip the whole crypto chain and let recovery mount userdata directly.
     echo "crypto-start: formatted userdata, continuing without crypto" > /dev/kmsg
-    setprop bronco.data.formatted 1
     # WLAN still has to come up: this branch used to exit before
     # wlan-bootstrap, so after a Format Data the Wi-Fi toggle stayed on
     # "enabling" because wlan0 never appeared. Leave /data/misc alone here -

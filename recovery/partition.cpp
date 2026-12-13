@@ -10,10 +10,21 @@
 
 namespace {
 
-// True while /data sits on the metadata-encryption dm-default-key device.
-// mkfs.f2fs cannot take a block device the kernel still maps, so formatting
-// in this state always fails with "In use by the system!".
+// True while userdata is held by the metadata-encryption dm-default-key
+// mapping. mkfs.f2fs cannot take a block device the kernel still maps, so
+// formatting in this state always fails with "In use by the system!".
+// Checked two ways: /data mounted on a dm device, or a dm device named
+// "userdata" existing at all (mapped but not mounted yet).
 bool DataIsDmMapped() {
+    std::string name;
+    for (int i = 0;; ++i) {
+        const std::string path =
+            "/sys/block/dm-" + std::to_string(i) + "/dm/name";
+        if (!android::base::ReadFileToString(path, &name)) break;
+        while (!name.empty() && (name.back() == '\n' || name.back() == '\r'))
+            name.pop_back();
+        if (name == "userdata") return true;
+    }
     std::string mounts;
     if (!android::base::ReadFileToString("/proc/mounts", &mounts)) return false;
     std::istringstream stream(mounts);
