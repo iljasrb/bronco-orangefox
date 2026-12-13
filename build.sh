@@ -288,6 +288,13 @@ patch_repo "$recovery_mod" \
 patch_repo "$recovery_mod" "$root_dir/patches/recovery-userdata-checkpoint.patch" \
     partition.cpp 'checkpoint_checked'
 
+# Format Data on metadata-encrypted /data: mkfs cannot take the dm-mapped
+# device. The device hook (recovery/partition.cpp) discards userdata and
+# formats /metadata in-session (AOSP format_volume semantics); this patch
+# treats that as a successful wipe instead of falling into mkfs.
+patch_repo "$recovery_mod" "$root_dir/patches/format-data-inplace-discard.patch" \
+    partition.cpp 'format-done'
+
 
 if $patches_only; then
     printf 'Device tree installed and patches applied; stopping before the build.\n'
