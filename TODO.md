@@ -1,0 +1,56 @@
+# TODO
+
+Open work in priority order. Items are verified on device by attaching the
+phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
+
+## Bring-up verification (release blockers)
+
+- [ ] First `fox_16.0` build completes; crypto closure audit in `build.sh` passes
+- [ ] Boot to UI at 1080x2400, touch works (if touch modules stay unloaded,
+      revisit `TW_LOAD_VENDOR_MODULES` with `touchscreen_mmi`/`goodix_brl_mmi`)
+- [ ] Metadata (DE) decryption on first pass, no recovery restart loop
+- [ ] CE unlock: PIN, password, pattern (user 0) on Infinity/HalcyonOS A17
+- [ ] Repeat decrypt after in-recovery restart (known AERA limitation; fix or document)
+- [ ] Wi-Fi: scan/connect, factory MAC (`wifimacaddr=`), zip install while connected
+- [ ] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
+- [ ] fastbootd: live entry from UI, cold entry, `getvar`, logical flash/fetch
+- [ ] Format Data via pending-format restart; settings/backup writes survive reboot (checkpoint remount)
+- [ ] ADB sideload of a ROM OTA; active slot switches after install
+- [ ] Battery percentage is real (ADSP via `spss-start.sh`, legacy services)
+
+## Haptics (FF-only vibrator)
+
+State: not working. PM8350B `qcom-hv-haptics` exposes `FF_CONSTANT` on
+`/dev/input/event3`; there is no timed_output/leds vibrator node and no
+vibrator HAL in recovery. OrangeFox `vibrate()` (minuitwrp/events.cpp)
+tries timed_output, leds/vibrator, then an AIDL vibrator service.
+
+Plan: small AIDL vibrator HAL in this tree (mondrian pattern:
+`device/xiaomi/mondrian/haptics/`) that opens the FF event device lazily
+and pulses `FF_CONSTANT`, registered as `android.hardware.vibrator.IVibrator/default`
+with `TW_SUPPORT_INPUT_AIDL_HAPTICS`. Fallback if the HAL proves too much:
+an FF branch in `vibrate()` as a clean patch. Verify button/keyboard
+haptics in the UI and that a missing device degrades silently.
+
+## WLAN backend alignment with fox_16.0
+
+`wlan-start.sh` (AERA-proven, script-driven) is kept. Confirm against the
+fox_16.0 WLAN backend once `vendor/twrp` is synced: the OF "Start WLAN" tap
+sets `sys.fox.wlan.up=1`; add that trigger alongside `sys.bronco.wlan.up`
+in `init.recovery.qcom.rc` if the OF service name/state machine expects it,
+and confirm the OF connectivity test doesn't depend on `busybox ping`
+(the AERA native-probe patch has no OF counterpart yet).
+
+## TWRP alongside (phase 2)
+
+Separate pristine TWRP sync (not this fox_16.0 checkout), vanilla UI, same
+hardware feature set, equal release quality. The device tree should be
+structured so the ramdisk overlay and patches can be shared or ported
+without the FOX layer. Scheduled after OrangeFox passes the matrix above.
+
+## Known limitations to re-check here
+
+- `fastboot -w` and `getvar partition-size:userdata` while userdata is mapped
+- Sideload restart drops Wi-Fi (wlan-bootstrap re-runs via crypto-start)
+- Metadata decrypt wedge after aborted experiments (recoverable via Android boot)
+- Secondary users / work profiles, logical-partition write in fastbootd

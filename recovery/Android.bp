@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+cc_library_static {
+    name: "libbronco_recovery_partition",
+    recovery_available: true,
+    srcs: ["partition.cpp"],
+    include_dirs: [
+        "bootable/recovery",
+        "bootable/recovery/twrpinstall/include",
+    ],
+    static_libs: ["libfstab"],
+    shared_libs: ["libbase", "libziparchive"],
+}

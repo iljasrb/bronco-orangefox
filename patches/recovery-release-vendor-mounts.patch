@@ -1,0 +1,41 @@
+diff --git a/twrp.cpp b/twrp.cpp
+index 5579974..4001ea1 100644
+--- a/twrp.cpp
++++ b/twrp.cpp
+@@ -115,6 +115,12 @@ static void Decrypt_Page(bool SkipDecryption, bool datamedia) {
+ static void process_fastbootd_mode() {
+ 		LOGINFO("starting fastboot\n");
+ 
++		// bronco: vendor services pin /vendor and /vendor_dlkm for the whole
++		// boot; Unmap_Super_Devices cannot destroy their dm tables while
++		// mounted. Detach them lazily first (see release-mounts.sh).
++		if (TWFunc::Path_Exists("/system/bin/release-mounts.sh"))
++			TWFunc::Exec_Cmd("/system/bin/sh /system/bin/release-mounts.sh");
++
+ 		if (android::base::GetBoolProperty("ro.boot.dynamic_partitions", false)) {
+ 			PartitionManager.Unmap_Super_Devices();
+ 		}
+diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
+index 3691a2f..47c800d 100755
+--- a/twrpinstall/twinstall.cpp
++++ b/twrpinstall/twinstall.cpp
+@@ -376,6 +376,19 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
+ 	}
+    }
+ 
++   // bronco: vendor services pin /vendor for the whole boot once they have
++   // mapped their libraries, so a plain umount fails with EBUSY and the
++   // install aborts. release-mounts.sh detaches it lazily (the running
++   // services keep their mappings); run it synchronously first and skip
++   // TWRP's own umount below -- the installer mounts /vendor itself through
++   // the fstab entry whenever it needs it.
++   if (unmount_vendor && PartitionManager.Is_Mounted_By_Path("/vendor") &&
++       TWFunc::Path_Exists("/system/bin/release-mounts.sh")) {
++		TWFunc::Exec_Cmd("/system/bin/sh /system/bin/release-mounts.sh");
++		DataManager::SetValue(TW_UNMOUNT_VENDOR, 0);
++		unmount_vendor = 0;
++   }
++
+    if (unmount_vendor) {
+ 	if (PartitionManager.Is_Mounted_By_Path("/vendor")) {
+ 		gui_msg("unmount_vendor=Unmounting Vendor...");
