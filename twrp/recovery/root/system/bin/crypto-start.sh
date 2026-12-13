@@ -22,20 +22,8 @@ if /system/bin/format-pending.sh take; then
     # /data is a plain f2fs now and /metadata is blank: nothing to decrypt, so
     # skip the whole crypto chain and let recovery mount userdata directly.
     echo "crypto-start: formatted userdata, continuing without crypto" > /dev/kmsg
-    # WLAN still has to come up: this branch used to exit before
-    # wlan-bootstrap, so after a Format Data the Wi-Fi toggle stayed on
-    # "enabling" because wlan0 never appeared. Leave /data/misc alone here -
-    # Android must create its own tree on first boot - and only start the
-    # WLAN stack once userdata is mounted.
-    i=0
-    while ! grep -q ' /data ' /proc/mounts && [ "$i" -lt 300 ]; do
-        sleep 0.2
-        i=$((i + 1))
-    done
-    if grep -q ' /data ' /proc/mounts; then
-        setprop ctl.start wlan-bootstrap
-        echo "crypto-start: formatted userdata, starting WLAN bootstrap" > /dev/kmsg
-    fi
+    # Leave /data/misc alone here - Android must create its own tree on
+    # first boot. (No WLAN to start in stable.)
     exit 0
 fi
 
@@ -175,8 +163,8 @@ else
         log "keystore2 not ready before retry"
     fi
 
-    # Do NOT fall through to wlan-bootstrap below: it mounts the vendor
-    # partitions, and a restarted TWRP then finds keymaster 4.x declared in
+    # Do NOT fall through to the gatekeeperd/WLAN section below: it waits
+    # for /data, and a restarted TWRP then finds keymaster 4.x declared in
     # /vendor/etc/vintf/manifest.xml, switches its metadata decryption to that
     # (unused) HAL and fails with "Unable to decrypt metadata encryption" for
     # the rest of the boot.
@@ -218,13 +206,7 @@ if grep -q ' /data ' /proc/mounts && grep -q 'checkpoint=disable' /proc/mounts; 
         log "checkpoint remount failed"
 fi
 
-# WLAN is brought up only after /data is mounted: bringing the QCA6490 up
-# before the metadata key upgrade makes the upgrade fail, and mounting the
-# vendor partitions before TWRP has decrypted changes which Keymaster path TWRP
-# picks. wlan-start.sh mounts them only long enough to copy the config and load
-# the modules, then unmounts them again.
-if grep -q ' /data ' /proc/mounts; then
-    setprop ctl.start wlan-bootstrap
-else
-    log "/data not mounted; leaving vendor partitions unmounted so TWRP keeps the AIDL KeyMint path"
-fi
+# No WLAN bring-up in stable (no WLAN backend in OrangeFox stable; see
+# bronco-orangefox-new-recovery for the WLAN-equipped variant). Vendor
+# partitions deliberately stay unmounted here so TWRP keeps the AIDL
+# KeyMint path for metadata decryption.

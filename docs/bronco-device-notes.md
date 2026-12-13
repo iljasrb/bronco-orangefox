@@ -1,4 +1,7 @@
 # bronco device notes (Motorola ThinkPhone)
+> Stable variant: hardware facts below apply unchanged. WLAN sections
+> describe the original AERA/-new bring-up; stable has no WLAN backend.
+
 
 Everything device-specific that was learned building OrangeFox R12.0 for this
 phone, kept so it does not have to be rediscovered.

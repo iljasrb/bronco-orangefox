@@ -76,6 +76,15 @@ done
     exit 1
 }
 
+# This tree builds against OrangeFox stable (fox_16.0 manifest). The -new
+# variant lives in bronco-orangefox-new-recovery. Flip the checkout with:
+#   repo init -b fox_16.0 && repo sync --force-sync <changed projects>
+grep -qF 'name="bootable/Recovery" remote="OrangeFox" revision="fox_16.0"' \
+    "$fox_dir/.repo/manifests/fox.xml" || {
+    printf 'FOX_DIR manifest is not OrangeFox stable (fox_16.0); see README flip instructions.\n' >&2
+    exit 1
+}
+
 export LC_ALL=C
 
 if $sync_checkout; then
@@ -258,12 +267,6 @@ patch_repo "$recovery_mod" \
 patch_repo "$recovery_mod" "$root_dir/patches/recovery-userdata-checkpoint.patch" \
     partition.cpp 'checkpoint_checked'
 
-# Pinned cargo-clippy resolves clippy-driver from the host rustup toolchain
-# (not the pinned fox-rust sysroot), failing every crate with E0514 whenever
-# the host toolchain version differs. Skip the clippy verify pass; the
-# pinned cargo build is unaffected.
-patch_repo "$recovery_mod" "$root_dir/patches/fox-rust-skip-clippy-verify.patch" \
-    dev/build_android.py 'skip the clippy verify pass'
 
 if $patches_only; then
     printf 'Device tree installed and patches applied; stopping before the build.\n'
@@ -290,10 +293,6 @@ lunch twrp_bronco-bp2a-eng
 # /tmp/bronco/fox_env.sh. Bridge the two locations.
 mkdir -p "$fox_dir/out/target/product/bronco"
 cp /tmp/bronco/fox_env.sh "$fox_dir/out/target/product/bronco/fox_env.sh"
-# Fox Rust crates must be built by the pinned prebuilt toolchain, not a
-# host rustup rustc found via PATH (a version flip between builds poisons
-# the cargo cache with E0514 incompatible-crate errors).
-export RUSTC="$fox_dir/prebuilts/fox-rust/linux-x86/bin/rustc"
 mka -j"$jobs" adbd recoveryimage
 
 # The vendor TEE/WLAN userspace ships as a prebuilt closure in this tree; a

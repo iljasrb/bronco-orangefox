@@ -11,7 +11,6 @@ phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
 - [ ] Metadata (DE) decryption on first pass, no recovery restart loop
 - [ ] CE unlock: PIN, password, pattern (user 0) on Infinity/HalcyonOS A17
 - [ ] Repeat decrypt after in-recovery restart (known AERA limitation; fix or document)
-- [ ] Wi-Fi: scan/connect, factory MAC (`wifimacaddr=`), zip install while connected
 - [ ] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
 - [ ] fastbootd: live entry from UI, cold entry, `getvar`, logical flash/fetch
 - [ ] Format Data via pending-format restart; settings/backup writes survive reboot (checkpoint remount)
@@ -32,16 +31,12 @@ with `TW_SUPPORT_INPUT_AIDL_HAPTICS`. Fallback if the HAL proves too much:
 an FF branch in `vibrate()` as a clean patch. Verify button/keyboard
 haptics in the UI and that a missing device degrades silently.
 
-## WLAN backend alignment with fox_16.0-new
+## WLAN
 
-Resolved at the manifest level: this tree builds against
-`fox_16.0_experimental` (bootable/recovery, vendor/recovery and system/core
-from `fox_16.0-new`), whose Rust `fox_wifi` backend sets
-`sys.fox.wlan.up=1` and waits for `init.svc.wpa_supplicant`. The init rc
-now implements that trigger via `wlan-start.sh` and the
-`/vendor/bin/recovery/wpa_supplicant` service. Still to verify on device:
-scan/connect from the UI, factory MAC, hotspot (`OF_WLAN_AP`), and that a
-WLAN toggle cycle (backend `ctl.stop` + re-enable) restarts cleanly.
+Intentionally absent in stable: OrangeFox stable (`fox_16.0`) has no WLAN
+backend/UI at all. Use the sibling `bronco-orangefox-new-recovery`
+(`fox_16.0-new`) build for Wi-Fi. Porting TWRP's `wlan.cpp` backend into
+stable is possible future work, not planned for the first stable release.
 
 ## TWRP alongside (phase 2)
 
@@ -53,6 +48,6 @@ without the FOX layer. Scheduled after OrangeFox passes the matrix above.
 ## Known limitations to re-check here
 
 - `fastboot -w` and `getvar partition-size:userdata` while userdata is mapped
-- Sideload restart drops Wi-Fi (wlan-bootstrap re-runs via crypto-start)
+- Sideload restart behaviour (re-test on stable)
 - Metadata decrypt wedge after aborted experiments (recoverable via Android boot)
 - Secondary users / work profiles, logical-partition write in fastbootd

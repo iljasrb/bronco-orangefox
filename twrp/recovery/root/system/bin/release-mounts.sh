@@ -3,9 +3,8 @@
 #
 # wlan-start.sh deliberately does not leave either partition mounted: the WLAN
 # modules are loaded from a private mount that is released immediately, and
-# cnss-daemon/wpa_supplicant run from the recovery ramdisk. This hook therefore
-# only has to release mounts that TWRP itself left behind - it must not stop the
-# Wi-Fi stack, or a zip install would kill the connection it is using.
+# (Stable has no WLAN stack in recovery.) This hook therefore only has to
+# release mounts that TWRP itself left behind.
 #
 # /mnt/vendor/persist stays mounted: sec_nvm/spdaemon own the SPU NVM there and
 # unmounting it under them risks a half-written NVM transaction. It is exposed
@@ -44,5 +43,4 @@ if grep -q ' /vendor ' /proc/mounts; then
 fi
 
 log "remaining vendor mounts: $(grep -c ' /vendor ' /proc/mounts)"
-log "wifi: cnss=$(pidof cnss-daemon) wpa=$(pidof wpa_supplicant)"
 setprop bronco.mounts.released 1

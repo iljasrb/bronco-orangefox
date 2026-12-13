@@ -1,8 +1,8 @@
 diff --git a/partition.cpp b/partition.cpp
-index 18c2892..7e2b031 100644
+index 1914cf4..bee133a 100644
 --- a/partition.cpp
 +++ b/partition.cpp
-@@ -1803,6 +1803,22 @@ bool TWPartition::Mount(bool Display_Error) {
+@@ -1784,6 +1784,22 @@ bool TWPartition::Mount(bool Display_Error) {
  	}
  
  exit:
@@ -24,4 +24,4 @@ index 18c2892..7e2b031 100644
 +	}
  	if (Removable)
  		Update_Size(Display_Error);
- 	if (Is_Storage)
+ 

@@ -172,10 +172,8 @@ PLATFORM_VERSION := 16.1.0
 
 # TWRP / OrangeFox UI
 TW_THEME := portrait_hdpi
-# Slint UI frame pacing: without this, kFrameMs defaults to 34 (~30fps) and
-# animations feel laggy on the 144Hz panel. The panel exposes a 120Hz mode;
-# pacing is only a wake-up interval (renders are dirty-gated), so 120 costs
-# nothing when idle and tracks animation smoothness when renders keep up.
+# GUI frame pacing: without this, the classic gui polls at TW_FRAMERATE
+# default 30 (objects.hpp) and animations feel laggy on the 144Hz panel.
 TW_FRAMERATE := 120
 TW_DEVICE_VERSION := ThinkPhone
 TW_SCREEN_BLANK_ON_BOOT := true
@@ -199,9 +197,12 @@ OF_ALLOW_EARLY_SETTINGS_LOAD := 1
 OF_AB_DEVICE_WITH_RECOVERY_PARTITION := 1
 OF_DEFAULT_KEYMASTER_VERSION := 4.1
 
-# UI geometry (1080x2400). OF_SCREEN_H/OF_CLOCK_POS from older trees are
-# dead in fox_16.0-new (Slint UI is resolution-adaptive); status metrics live.
+# UI geometry (1080x2400). OF_SCREEN_H/OF_CLOCK_POS are live in stable
+# (classic gui) and dead in fox_16.0-new (Slint); OF_SCREEN_H defaults to
+# 1920 when unset, so it must be set here.
 OF_MAINTAINER := @iljasrb
+OF_SCREEN_H := 2400
+OF_CLOCK_POS := 1
 OF_STATUS_H := 96
 OF_STATUS_INDENT_LEFT := 48
 OF_STATUS_INDENT_RIGHT := 48
@@ -228,12 +229,9 @@ TW_USE_LEGACY_BATTERY_SERVICES := true
 OF_FL_PATH1 := /sys/class/leds/led:torch_1
 OF_FL_PATH2 := /sys/class/leds/led:switch_1
 
-# WLAN in recovery (OrangeFox network UI + wpa_supplicant). The QCA6490
-# driver and firmware come from the vendor partitions; see docs/wifi-support.md.
-# OF_WLAN_AP adds the SoftAP/hotspot backend (dnsmasq from the experimental
-# manifest); the QCA6490 is AP-capable, verify on device.
-OF_ENABLE_WLAN := 1
-OF_WLAN_AP := 1
+# No WLAN in stable: OrangeFox stable has no WLAN backend/UI at all
+# (fox_16.0-new only). The -new variant (bronco-orangefox-new-recovery)
+# is the WLAN-equipped build; this tree intentionally omits it.
 
 # OrangeFox features
 OF_ENABLE_ALL_PARTITION_TOOLS := 1

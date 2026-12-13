@@ -8,7 +8,6 @@
 # it only needs sys.usb.configfs=1 and sys.usb.controller set. Do not add
 # private usb-mode services: they race the configfs/ffs state machine that
 # init.rc already owns.
-# (wpa_supplicant lives at /system/bin/wpa_supplicant in fox_16.0-new.)
 #
 # FBE decryption chain:
 #   TWRP vold -> keystore2 (AIDL) -> keymint (AIDL) -> libQSEEComAPI + qseecomd
@@ -237,51 +236,10 @@ service crypto-bootstrap /system/bin/sh /system/bin/crypto-start.sh
     group root
     seclabel u:r:recovery:s0
 
-# Qualcomm WLAN calibration/MAC daemon. Run the RAM copy with the RAM library
-# closure: leaving cnss-daemon executing from /vendor is what made TWRP's
-# "Unmounting Vendor..." fail while a zip was being installed.
-service cnss-daemon /system/bin/cnss-daemon -n -l
-    class core
-    user system
-    group system inet net_admin wifi
-    capabilities NET_ADMIN
-    setenv LD_LIBRARY_PATH /system/lib64/cnss:/system/lib64:/system/lib:/sbin
-    disabled
-    seclabel u:r:recovery:s0
+# No WLAN in stable: OrangeFox stable has no WLAN backend, so no
+# cnss-daemon/wpa_supplicant services here. The -new variant
+# (bronco-orangefox-new-recovery) carries the full WLAN bring-up.
 
-# WLAN bring-up must run after /data is mounted: bringing the driver up before
-# the metadata key upgrade makes the upgrade fail, so the service is disabled
-# and started by crypto-start.sh once /data is available.
-service wlan-bootstrap /system/bin/sh /system/bin/wlan-start.sh
-    class core
-    oneshot
-    user root
-    disabled
-    seclabel u:r:recovery:s0
-
-# OrangeFox's WLAN backend (fox_wifi) expects an init service called
-# wpa_supplicant with the control socket in /tmp/recovery/sockets. On Enable
-# it sets sys.fox.wlan.up=1 and waits for init.svc.wpa_supplicant=running;
-# the block below runs the full bronco bring-up (wlan-start.sh, normally
-# already done by crypto-start after decrypt) which ends by starting this
-# service. The binary is the fox_16.0-new recovery supplicant, installed by
-# orangefox.mk to /system/bin/wpa_supplicant; do not prepend
-# /vendor/lib* to its library path (the vendor libbinder_ndk shadow broke
-# AIDL registration in the AERA tree this service was proven with).
-service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -C/tmp/recovery/sockets -O/tmp/recovery/sockets
-    class core
-    user root
-    group root inet net_admin net_raw wifi
-    disabled
-    seclabel u:r:recovery:s0
-
-on property:sys.fox.wlan.up=1
-    start wlan-bootstrap
-    setprop sys.fox.wlan.up 0
-
-on property:sys.bronco.wlan.up=1
-    start wpa_supplicant
-    setprop sys.bronco.wlan.up 0
 
 service spss-spu /system/bin/sh /system/bin/spss-start.sh
     class core

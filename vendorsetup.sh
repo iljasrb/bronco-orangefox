@@ -43,8 +43,6 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_TAR_BINARY=1
 	export FOX_ENABLE_APP_MANAGER=1
 	# FOX_USE_NANO_EDITOR is obsolete in fox_16.0-new (nano built by default).
-	# Exported (not just BoardConfig) so Soong's libguitwrp sees -DOF_ENABLE_WLAN.
-	export OF_ENABLE_WLAN=1
 	# Deliberately NOT OF_ADVANCED_SECURITY: it disables adb/MTP at boot
 	# until toggled in the UI. This tree ships Beta-style USB behaviour.
 	# FOX_BUILD_TYPE=Beta labels the build without triggering the
@@ -55,8 +53,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_ENABLE_KERNELSU_SUPPORT=1
 	export FOX_ENABLE_KERNELSU_NEXT_SUPPORT=1
 	export FOX_ENABLE_SUKISU_SUPPORT=1
-	# Web dashboard bundle served by the WLAN HTTP API (OF_ENABLE_WLAN).
-	export FOX_REMOTE_DASHBOARD=1
-	# FOX_BROWSER_ADDON deliberately off: verifier-only upstream, no
-	# launchable browser in fox_16.0-new.
+	# Nano editor tool (valid in stable; obsolete in fox_16.0-new).
+	export FOX_USE_NANO_EDITOR=1
+	# No OF_ENABLE_WLAN / dashboard / browser addon: stable has no
+	# WLAN backend (see bronco-orangefox-new-recovery for those).
 fi

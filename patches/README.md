@@ -1,8 +1,8 @@
 # Patches
 
-Applied by `build.sh` to the `fox_16.0` checkout. Each patch is re-derived
-against fox_16.0 sources (several AERA patches applied cleanly; the install
-patches were rewritten against OrangeFox's `twinstall.cpp`/`twrp.cpp`).
+Applied by `build.sh` to the `fox_16.0` (stable) checkout. The stable tree
+shares this patch set with the -new variant; recovery patches were derived
+against stable `bootable/recovery` (classic gui) sources.
 
 | Patch | Repo | Why |
 |---|---|---|

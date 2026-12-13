@@ -1,8 +1,8 @@
 diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
-index 202ef4a..18e4d18 100755
+index 3691a2f..47c800d 100755
 --- a/twrpinstall/twinstall.cpp
 +++ b/twrpinstall/twinstall.cpp
-@@ -420,6 +433,16 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
+@@ -466,6 +479,16 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
  				PartitionManager.Prepare_All_Super_Volumes();
  				gui_warn("mount_vab_partitions=Devices on super may not mount until after rebooting recovery.");
  			}
@@ -18,4 +18,4 @@ index 202ef4a..18e4d18 100755
 +			}
  			gui_warn("flash_ab_reboot=To flash additional zips, please reboot recovery to switch to the updated slot.");
  		} else {
-             ret_val = INSTALL_CORRUPT;
+ 			std::string binary_name("ui.xml");
