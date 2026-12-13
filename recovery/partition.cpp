@@ -76,21 +76,28 @@ class BroncoPartition final : public BasePartition {
             return true;
         }
 
-        // Defer the format to the next recovery boot: format-pending.sh
-        // mark records the request on /metadata and this session restarts.
-        // crypto-start.sh then runs its take step before the crypto chain
-        // recreates the dm-default-key mapping, formats raw userdata (the
-        // AOSP way: discard only, vold creates the filesystem), and makes
-        // /metadata a fresh filesystem. Returning false aborts the mkfs
-        // attempt in this session; the restart supersedes the error.
-        LogPreWipe("guard true: deferring format to next boot (mark)");
-        const int rc = std::system("/system/bin/format-pending.sh mark");
-        LogPreWipe("format-pending mark rc=" + std::to_string(rc));
+        // AOSP/Lineage format_volume semantics for metadata-encrypted
+        // userdata: discard the raw device and format /metadata in-session
+        // (vold creates the fs/keyblob on next Android boot); never mkfs
+        // the dm-mapped device. format-pending.sh inplace does that and
+        // signals success via /tmp/format-done, which our Wipe_Encryption
+        // patch converts to a successful wipe. Returning false here either
+        // way aborts the mkfs attempt in this session.
+        LogPreWipe("guard true: trying in-place discard+metadata format");
+        int rc = std::system("/system/bin/format-pending.sh inplace");
+        LogPreWipe("format-pending inplace rc=" + std::to_string(rc));
         if (rc != 0) {
-            return true;  // fall through: mkfs will fail with a clear error
+            // Fallback: defer to next boot (mark now, take in crypto-start
+            // before the crypto chain maps userdata).
+            LogPreWipe("inplace failed; falling back to pending mark");
+            rc = std::system("/system/bin/format-pending.sh mark");
+            LogPreWipe("format-pending mark rc=" + std::to_string(rc));
+            if (rc != 0) {
+                return true;  // fall through: mkfs will fail with a clear error
+            }
+            gui_warn("format_pending_restart=Format recorded. Recovery will restart to complete it - do not interrupt.");
+            android::base::SetProperty("ctl.restart", "recovery");
         }
-        gui_warn("format_pending_restart=Format recorded. Recovery will restart to complete it - do not interrupt.");
-        android::base::SetProperty("ctl.restart", "recovery");
         return false;
     }
 };

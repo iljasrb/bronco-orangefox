@@ -1,0 +1,30 @@
+diff --git a/partition.cpp b/partition.cpp
+index 18c2892..9d7f722 100644
+--- a/partition.cpp
++++ b/partition.cpp
+@@ -2370,8 +2370,24 @@ bool TWPartition::Wipe_Encryption() {
+ #endif
+ 	BasePartition* base_partition = make_partition();
+ 
+-	if (!base_partition->PreWipeEncryption())
++	if (!base_partition->PreWipeEncryption()) {
++		// bronco: the device hook already discarded userdata and formatted
++		// /metadata in-session (AOSP format_volume semantics for
++		// metadata-encrypted devices: vold creates the fs/keyblob on next
++		// Android boot, so mkfs here would only fail "in use"). The hook
++		// signals completion via /tmp/format-done; treat it as a successful
++		// wipe instead of falling into the mkfs path.
++		if (TWFunc::Path_Exists("/tmp/format-done")) {
++			unlink("/tmp/format-done");
++			Has_Data_Media = Save_Data_Media;
++			DataManager::SetValue(TW_IS_ENCRYPTED, 0);
++			gui_msg("format_data_msg=Data wiped. Reboot into your rom to create /data.");
++			ret = base_partition->PostWipeEncryption();
++			if (ret)
++				TWFunc::PostWipeEncryption();
++		}
+ 		goto exit;
++	}
+ 
+ 	Find_Actual_Block_Device();
+ 	if (!Is_Present) {

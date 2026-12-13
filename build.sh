@@ -289,6 +289,13 @@ patch_repo "$recovery_mod" \
 patch_repo "$recovery_mod" "$root_dir/patches/recovery-userdata-checkpoint.patch" \
     partition.cpp 'checkpoint_checked'
 
+# Format Data on metadata-encrypted /data: mkfs cannot take the dm-mapped
+# device. The device hook (recovery/partition.cpp) discards userdata and
+# formats /metadata in-session (AOSP format_volume semantics); this patch
+# treats that as a successful wipe instead of falling into mkfs.
+patch_repo "$recovery_mod" "$root_dir/patches/format-data-inplace-discard.patch" \
+    partition.cpp 'format-done'
+
 # Pinned cargo-clippy resolves clippy-driver from the host rustup toolchain
 # (not the pinned fox-rust sysroot), failing every crate with E0514 whenever
 # the host toolchain version differs. Skip the clippy verify pass; the
