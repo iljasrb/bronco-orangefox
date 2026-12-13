@@ -258,20 +258,20 @@ PIN          gatekeeperd → gatekeeper HAL → TA → auth token → keystore2
 ## 5. Files (device tree)
 
 ```
-recovery/root/init.recovery.qcom.rc            # services + triggers (§2.5)
-recovery/root/system/bin/spss-start.sh         # node fix, persist, SPSS (§0, §2.6)
-recovery/root/system/bin/prepdecrypt.sh        # patch levels → crypto.ready (§2.7)
-recovery/root/system/bin/crypto-start.sh       # retry path, gatekeeperd, WLAN (§2.8)
-recovery/root/system/bin/ssgtzd-start.sh       # opportunistic ssgtzd
-recovery/root/system/bin/{qseecomd,spdaemon,sec_nvm,
+twrp/recovery/root/init.recovery.qcom.rc            # services + triggers (§2.5)
+twrp/recovery/root/system/bin/spss-start.sh         # node fix, persist, SPSS (§0, §2.6)
+twrp/recovery/root/system/bin/prepdecrypt.sh        # patch levels → crypto.ready (§2.7)
+twrp/recovery/root/system/bin/crypto-start.sh       # retry path, gatekeeperd, WLAN (§2.8)
+twrp/recovery/root/system/bin/ssgtzd-start.sh       # opportunistic ssgtzd
+twrp/recovery/root/system/bin/{qseecomd,spdaemon,sec_nvm,
     android.hardware.gatekeeper@1.0-service-qti,
     android.hardware.security.keymint-service-qti,
     vendor.qti.hardware.qseecom@1.0-service,
     vendor.qti.spu@1.1-service, vendor.qti.spu@2.0-service,
     gatekeeperd}                               # ramdisk copies of the vendor daemons
-recovery/root/system/etc/vintf/manifest.xml    # §2.4
-recovery/root/system/etc/init/keystore2.rc     # keystore2 start trigger (§6.1)
-recovery/root/etc/twrp.flags                   # flags used by the recovery build
+twrp/recovery/root/system/etc/vintf/manifest.xml    # §2.4
+twrp/recovery/root/system/etc/init/keystore2.rc     # keystore2 start trigger (§6.1)
+twrp/recovery/root/etc/twrp.flags                   # flags used by the recovery build
 ```
 
 ---
@@ -286,7 +286,7 @@ find the AIDL KeyMint service, falls back to the HIDL keymaster wrapper and
 waits forever for `android.hardware.keymaster@4.0::IKeymasterDevice/default`
 *inside TWRP's first `Decrypt_Data()`* — logo forever, `/data` never mounts.
 
-Fix: ship `recovery/root/system/etc/init/keystore2.rc` that starts keystore2 on
+Fix: ship `twrp/recovery/root/system/etc/init/keystore2.rc` that starts keystore2 on
 `property:vendor.sys.listeners.registered=true`.
 
 ### 6.2 HIDL keymaster declared in the recovery manifest

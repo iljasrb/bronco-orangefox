@@ -258,6 +258,13 @@ patch_repo "$recovery_mod" \
 patch_repo "$recovery_mod" "$root_dir/patches/recovery-userdata-checkpoint.patch" \
     partition.cpp 'checkpoint_checked'
 
+# Pinned cargo-clippy resolves clippy-driver from the host rustup toolchain
+# (not the pinned fox-rust sysroot), failing every crate with E0514 whenever
+# the host toolchain version differs. Skip the clippy verify pass; the
+# pinned cargo build is unaffected.
+patch_repo "$recovery_mod" "$root_dir/patches/fox-rust-skip-clippy-verify.patch" \
+    dev/build_android.py 'skip the clippy verify pass'
+
 if $patches_only; then
     printf 'Device tree installed and patches applied; stopping before the build.\n'
     exit 0

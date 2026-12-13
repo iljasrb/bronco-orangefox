@@ -1,0 +1,18 @@
+diff --git a/dev/build_android.py b/dev/build_android.py
+index e05dcf874..fa60714a3 100755
+--- a/dev/build_android.py
++++ b/dev/build_android.py
+@@ -401,7 +401,12 @@ def main():
+     if args.features:
+         common.extend(["--features", args.features])
+     build_scripts, package_id = {}, None
+-    for action in (("clippy", "build") if args.verify == "1" else ("build",)):
++    # bronco build fix: skip the clippy verify pass. Pinned cargo-clippy
++    # resolves clippy-driver from the host rustup toolchain instead of the
++    # pinned fox-rust sysroot in this environment, which fails every crate
++    # with E0514 whenever the host toolchain differs from the pinned one.
++    # The pinned cargo build below is unaffected and is what ships.
++    for action in ("build",):
+         command = [str(cargo), action, *common]
+         if not (args.cxx_include_output or args.graph_output) or action != "build":
+             subprocess.run(command, cwd=args.manifest_path.parent, env=environment, check=True)

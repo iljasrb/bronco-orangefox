@@ -58,9 +58,11 @@ Reloading after `/vendor` is mounted is therefore not an option. Instead:
    module's default `fwpath` is empty, and the vendor image only carries
    symlinks there.
 
-`wlan.cpp` starts the supplicant on demand via `sys.bronco.wlan.up=1` when the
-UI toggles Wi-Fi after a Disable/Enable cycle. `init.recovery.qcom.rc` declares
-the `wpa_supplicant`, `cnss-daemon` and `wlan-bootstrap` services.
+OrangeFox's `fox_wifi` backend starts the supplicant on demand via
+`sys.fox.wlan.up=1` when the UI toggles Wi-Fi; our init block for that
+property runs `wlan-bootstrap` (usually already completed at boot).
+`init.recovery.qcom.rc` declares the `wpa_supplicant`, `cnss-daemon` and
+`wlan-bootstrap` services.
 
 ## Stable MAC
 
@@ -140,10 +142,10 @@ with `WPA-PSK`.
 
 ## Files
 
-- `device/motorola/bronco/twrp/recovery/root/system/bin/wlan-start.sh` — bring-up
-- `device/motorola/bronco/twrp/recovery/root/system/bin/crypto-start.sh` — starts it
+- `device/motorola/bronco/twrp/twrp/recovery/root/system/bin/wlan-start.sh` — bring-up
+- `device/motorola/bronco/twrp/twrp/recovery/root/system/bin/crypto-start.sh` — starts it
   after `/data`
-- `device/motorola/bronco/twrp/recovery/root/init.recovery.qcom.rc` — services
+- `device/motorola/bronco/twrp/twrp/recovery/root/init.recovery.qcom.rc` — services
 - Factory MAC: `wlan-start.sh` stages the `wifimacaddr=` MAC itself (the
   AERA-era `wlan.cpp` factory-MAC patch has no OrangeFox counterpart; the
   OF WLAN UI is re-checked against the fox_16.0 backend when it lands)

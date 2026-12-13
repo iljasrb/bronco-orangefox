@@ -66,7 +66,7 @@ A copy of the A13 stock image is in `backup/stock-recovery_b.img`.
 - `misc` — raw.
 - No `/cache`; `/tmp` is ramdisk and is lost on reboot.
 
-TWRP flags (`recovery/root/system/etc/twrp.flags`) additionally expose
+TWRP flags (`twrp/recovery/root/system/etc/twrp.flags`) additionally expose
 `boot`/`recovery`/`vendor_boot`/`dtbo`/`vbmeta`/`vbmeta_system` (slotselect,
 flashable), `firmware` (modem vfat, ro), `persist`, `modem`, `dsp`, EFS
 (`modemst1/2`, `fsc`, `fsg`), `/storage` (data/media bind), and `usb_otg`.
@@ -101,7 +101,7 @@ Facts that cost the most time:
   its binder and dies with `DEAD_OBJECT`. Reboot (or restart keystore2 too).
 - **`/dev/spss_utils` is only needed by some vendor services**; the path that
   worked is remoteproc + spdaemon + sec_nvm.
-- **Device node ownership must match stock** (`recovery/root/vendor/etc/ueventd.rc`):
+- **Device node ownership must match stock** (`twrp/recovery/root/vendor/etc/ueventd.rc`):
   - `/dev/qseecom`, `/dev/smcinvoke` → `system drmrpc 0660`
   - `/dev/spcom`, `/dev/sp_kernel`, `/dev/sp_ssr`, `/dev/spss_utils`,
     `/dev/ufs-bsg0`, `/dev/dma_heap/qcom,qseecom{,-ta}`, `/dev/0:0:0:49476`
@@ -271,8 +271,8 @@ exercises the same ioctl path as the backend.
   (`/vendor/bin`, `/vendor/lib64`, init/vintf/selinux) over adb root.
 - `scripts/fetch-decryption-blobs.sh` — rebuilds the A15 public-dump closure
   (history only; the A16 blobs are required).
-- The resulting blobs live in `recovery/root/vendor/lib64` and
-  `recovery/root/system/bin`.
+- The resulting blobs live in `twrp/recovery/root/vendor/lib64` and
+  `twrp/recovery/root/system/bin`.
 
 ## OrangeFox tree notes (this tree)
 
