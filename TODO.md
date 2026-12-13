@@ -12,7 +12,7 @@ phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
 - [x] Repeat decrypt after in-recovery restart - verified on stable (decrypts again, checkpoint marker survives)
 - [x] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
 - [x] fastbootd: live entry from UI, cold entry, `getvar`, fetch vendor_boot (flash untested)
-- [ ] Format Data via pending-format restart (DESTRUCTIVE - not yet executed on user data); checkpoint persistence verified via marker round-trip
+- [x] Format Data in-session (AOSP discard + fresh metadata; no restart) - verified on device; Android recreates fs/keys on boot. Pending-restart path remains as fallback in format-pending.sh
 - [x] ADB sideload smoke package (update-binary ran to completion); real ROM OTA + slot switch untested
 - [x] Battery percentage is real (ADSP via `spss-start.sh`, legacy services)
 
