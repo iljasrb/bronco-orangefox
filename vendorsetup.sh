@@ -50,4 +50,9 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	# FOX_BUILD_TYPE=Beta labels the build without triggering the
 	# Stable -> OF_ADVANCED_SECURITY path in orangefox.mk.
 	export FOX_BUILD_TYPE=Beta
+	# Root Manager (KernelSU family) menu entries. bronco qualifies:
+	# Virtual A/B + GKI 5.10 kernel (orangefox.mk enforces both).
+	export FOX_ENABLE_KERNELSU_SUPPORT=1
+	export FOX_ENABLE_KERNELSU_NEXT_SUPPORT=1
+	export FOX_ENABLE_SUKISU_SUPPORT=1
 fi
