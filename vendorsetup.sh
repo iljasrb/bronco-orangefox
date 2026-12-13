@@ -53,8 +53,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_ENABLE_KERNELSU_SUPPORT=1
 	export FOX_ENABLE_KERNELSU_NEXT_SUPPORT=1
 	export FOX_ENABLE_SUKISU_SUPPORT=1
-	# Nano editor tool (valid in stable; obsolete in fox_16.0-new).
-	export FOX_USE_NANO_EDITOR=1
+	# Nano is built from sources by default in stable too
+	# (FOX_USE_NANO_EDITOR is an error there as well).
 	# No OF_ENABLE_WLAN / dashboard / browser addon: stable has no
 	# WLAN backend (see bronco-orangefox-new-recovery for those).
 fi
