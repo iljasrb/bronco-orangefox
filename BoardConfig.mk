@@ -172,6 +172,9 @@ PLATFORM_VERSION := 16.1.0
 
 # TWRP / OrangeFox UI
 TW_THEME := portrait_hdpi
+# Slint UI frame pacing: without this, kFrameMs defaults to 34 (~30fps) and
+# animations feel laggy on the 144Hz panel. 60 matches the sm84xx reference.
+TW_FRAMERATE := 60
 TW_DEVICE_VERSION := ThinkPhone
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
