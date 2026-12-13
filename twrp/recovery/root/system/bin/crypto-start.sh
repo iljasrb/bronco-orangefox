@@ -209,6 +209,15 @@ fi
 restorecon /data/misc /data/misc/gatekeeper 2>/dev/null
 setprop ctl.restart gatekeeperd
 
+# vold can mount userdata checkpoint-disabled; while that flag is set the
+# kernel rolls back to an old checkpoint on next boot, losing recovery's
+# writes (settings, backups). Enable checkpoints once /data is mounted.
+# (The partition.cpp Mount() remount does not fire for vold-mounted /data.)
+if grep -q ' /data ' /proc/mounts && grep -q 'checkpoint=disable' /proc/mounts; then
+    mount -o remount,checkpoint=enable /data 2>>"$LOG" ||
+        log "checkpoint remount failed"
+fi
+
 # WLAN is brought up only after /data is mounted: bringing the QCA6490 up
 # before the metadata key upgrade makes the upgrade fail, and mounting the
 # vendor partitions before TWRP has decrypted changes which Keymaster path TWRP
