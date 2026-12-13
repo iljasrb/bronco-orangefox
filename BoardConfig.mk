@@ -6,6 +6,11 @@
 
 DEVICE_PATH := device/motorola/bronco
 
+# Ramdisk overlay lives under twrp/recovery/root (OrangeFox convention).
+# Must use $(DEVICE_PATH) (persistent := here): $(LOCAL_PATH) in device.mk
+# is empty by the time a deferred += expansion is evaluated.
+TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH)/twrp
+
 ALLOW_MISSING_DEPENDENCIES := true
 
 # Platform / SoC (SM8475, waipio family)

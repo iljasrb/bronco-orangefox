@@ -8,6 +8,7 @@
 # it only needs sys.usb.configfs=1 and sys.usb.controller set. Do not add
 # private usb-mode services: they race the configfs/ffs state machine that
 # init.rc already owns.
+# (wpa_supplicant lives at /system/bin/wpa_supplicant in fox_16.0-new.)
 #
 # FBE decryption chain:
 #   TWRP vold -> keystore2 (AIDL) -> keymint (AIDL) -> libQSEEComAPI + qseecomd
@@ -264,10 +265,10 @@ service wlan-bootstrap /system/bin/sh /system/bin/wlan-start.sh
 # the block below runs the full bronco bring-up (wlan-start.sh, normally
 # already done by crypto-start after decrypt) which ends by starting this
 # service. The binary is the fox_16.0-new recovery supplicant, installed by
-# orangefox.mk to /vendor/bin/recovery/wpa_supplicant; do not prepend
+# orangefox.mk to /system/bin/wpa_supplicant; do not prepend
 # /vendor/lib* to its library path (the vendor libbinder_ndk shadow broke
 # AIDL registration in the AERA tree this service was proven with).
-service wpa_supplicant /vendor/bin/recovery/wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -C/tmp/recovery/sockets -O/tmp/recovery/sockets
+service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -C/tmp/recovery/sockets -O/tmp/recovery/sockets
     class core
     user root
     group root inet net_admin net_raw wifi

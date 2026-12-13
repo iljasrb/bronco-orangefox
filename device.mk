@@ -6,8 +6,9 @@
 
 LOCAL_PATH := device/motorola/bronco
 
-# Ramdisk overlay lives under twrp/recovery/root (OrangeFox convention).
-TARGET_RECOVERY_DEVICE_DIRS += $(LOCAL_PATH)/twrp
+# TARGET_RECOVERY_DEVICE_DIRS is set in BoardConfig.mk via $(DEVICE_PATH);
+# using $(LOCAL_PATH) here expands to "/twrp" (deferred += after
+# inherit-product restores LOCAL_PATH).
 
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_VIRTUAL_AB_OTA := true
@@ -25,5 +26,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.sys.fuse.passthrough.enable=true
 
-# Device partition hooks (recovery/partition.cpp, format-data deferral)
-PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH)
+# Device partition hooks (recovery/partition.cpp, format-data deferral).
+# Immediate expansion for the same deferred-+= reason as above.
+PRODUCT_SOONG_NAMESPACES := $(strip $(PRODUCT_SOONG_NAMESPACES) $(LOCAL_PATH))
