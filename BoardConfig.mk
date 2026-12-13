@@ -189,12 +189,12 @@ OF_ALLOW_EARLY_SETTINGS_LOAD := 1
 OF_AB_DEVICE_WITH_RECOVERY_PARTITION := 1
 OF_DEFAULT_KEYMASTER_VERSION := 4.1
 
-# UI geometry (1080x2400)
-OF_SCREEN_H := 2400
+# UI geometry (1080x2400). OF_SCREEN_H/OF_CLOCK_POS from older trees are
+# dead in fox_16.0-new (Slint UI is resolution-adaptive); status metrics live.
+OF_MAINTAINER := @iljasrb
 OF_STATUS_H := 96
 OF_STATUS_INDENT_LEFT := 48
 OF_STATUS_INDENT_RIGHT := 48
-OF_CLOCK_POS := 1
 OF_QUICK_BACKUP_LIST := /data;/boot;/dtbo;/vbmeta;/vbmeta_system;/vendor_boot;
 
 # Brightness (panel0-backlight)

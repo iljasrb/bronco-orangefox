@@ -278,6 +278,11 @@ export FOX_BUILD_DEVICE=bronco
 # shellcheck disable=SC1091
 source build/envsetup.sh
 lunch twrp_bronco-bp2a-eng
+# OrangeFox packaging (vendor/recovery OrangeFox_A16.sh) sources a
+# product-local fox_env.sh; lunch's printconfig only writes
+# /tmp/bronco/fox_env.sh. Bridge the two locations.
+mkdir -p "$fox_dir/out/target/product/bronco"
+cp /tmp/bronco/fox_env.sh "$fox_dir/out/target/product/bronco/fox_env.sh"
 mka -j"$jobs" adbd recoveryimage
 
 # The vendor TEE/WLAN userspace ships as a prebuilt closure in this tree; a

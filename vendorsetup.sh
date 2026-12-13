@@ -42,9 +42,12 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_SED_BINARY=1
 	export FOX_USE_TAR_BINARY=1
 	export FOX_ENABLE_APP_MANAGER=1
-	export FOX_USE_NANO_EDITOR=1
+	# FOX_USE_NANO_EDITOR is obsolete in fox_16.0-new (nano built by default).
 	# Exported (not just BoardConfig) so Soong's libguitwrp sees -DOF_ENABLE_WLAN.
 	export OF_ENABLE_WLAN=1
 	# Deliberately NOT OF_ADVANCED_SECURITY: it disables adb/MTP at boot
 	# until toggled in the UI. This tree ships Beta-style USB behaviour.
+	# FOX_BUILD_TYPE=Beta labels the build without triggering the
+	# Stable -> OF_ADVANCED_SECURITY path in orangefox.mk.
+	export FOX_BUILD_TYPE=Beta
 fi
