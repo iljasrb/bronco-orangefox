@@ -314,6 +314,12 @@ lunch twrp_bronco-bp2a-eng
 # /tmp/bronco/fox_env.sh. Bridge the two locations.
 mkdir -p "$fox_dir/out/target/product/bronco"
 cp /tmp/bronco/fox_env.sh "$fox_dir/out/target/product/bronco/fox_env.sh"
+# Incremental staging roots are never pruned: files from the sibling
+# variant's build (dashboard bundle, WLAN binaries, ...) would otherwise
+# leak into this variant's ramdisk after a manifest flip. Force a clean
+# re-install into both staging roots on every build.
+rm -rf "$fox_dir/out/target/product/bronco/root" \
+    "$fox_dir/out/target/product/bronco/recovery/root"
 mka -j"$jobs" adbd recoveryimage
 
 # The vendor TEE/WLAN userspace ships as a prebuilt closure in this tree; a
