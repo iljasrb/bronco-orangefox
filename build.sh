@@ -76,6 +76,16 @@ done
     exit 1
 }
 
+# This tree builds against fox_16.0-new (experimental manifest). The stable
+# variant lives in bronco-orangefox-stable-recovery. Flip with:
+#   repo init -b fox_16.0_experimental, restore local_manifests/bronco-new.xml,
+#   then repo sync --force-sync <changed projects>. See README.
+grep -qF 'name="Recovery" remote="Testing" revision="fox_16.0-new"' \
+    "$fox_dir/.repo/manifests/fox.xml" || {
+    printf 'FOX_DIR manifest is not fox_16.0_experimental (new); see README flip instructions in bronco-orangefox-stable-recovery.\n' >&2
+    exit 1
+}
+
 export LC_ALL=C
 
 if $sync_checkout; then
