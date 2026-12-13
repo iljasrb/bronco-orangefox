@@ -187,6 +187,27 @@ patch_repo() {
 install_tree
 printf 'Installed device tree at %s\n' "$dest_tree"
 
+# clang/rust are manual shallow clones, excluded from repo sync (a full
+# fetch would download their entire histories). Restore if a variant flip
+# deleted them (repo sync deletes worktrees of removed projects).
+ensure_manual_prebuilts() {
+    if [ ! -x "$fox_dir/prebuilts/clang/host/linux-x86/clang-r547379/bin/clang" ]; then
+        printf 'Restoring manual shallow clone: prebuilts/clang/host/linux-x86\n'
+        rm -rf "$fox_dir/prebuilts/clang/host/linux-x86"
+        git clone --depth=1 --branch android-16.0.0_r1 \
+            https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 \
+            "$fox_dir/prebuilts/clang/host/linux-x86"
+    fi
+    if [ ! -d "$fox_dir/prebuilts/rust/bootstrap" ]; then
+        printf 'Restoring manual shallow clone: prebuilts/rust\n'
+        rm -rf "$fox_dir/prebuilts/rust"
+        git clone --depth=1 --branch android-16.0.0_r1 \
+            https://android.googlesource.com/platform/prebuilts/rust \
+            "$fox_dir/prebuilts/rust"
+    fi
+}
+ensure_manual_prebuilts
+
 # Some OrangeFox download helpers call `busybox wget`. Install a vendored
 # static busybox at the fallback path when the checkout provides one; when
 # it does not, OrangeFox's own ramdisk busybox (if any) is left alone.
