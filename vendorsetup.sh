@@ -55,4 +55,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_ENABLE_KERNELSU_SUPPORT=1
 	export FOX_ENABLE_KERNELSU_NEXT_SUPPORT=1
 	export FOX_ENABLE_SUKISU_SUPPORT=1
+	# Web dashboard bundle served by the WLAN HTTP API (OF_ENABLE_WLAN).
+	export FOX_REMOTE_DASHBOARD=1
+	# FOX_BROWSER_ADDON deliberately off: verifier-only upstream, no
+	# launchable browser in fox_16.0-new.
 fi
