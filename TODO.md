@@ -5,13 +5,12 @@ phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
 
 ## Bring-up verification (release blockers)
 
-- [ ] First `fox_16.0` build completes; crypto closure audit in `build.sh` passes
-- [ ] Boot to UI at 1080x2400, touch works (if touch modules stay unloaded,
-      revisit `TW_LOAD_VENDOR_MODULES` with `touchscreen_mmi`/`goodix_brl_mmi`)
+- [x] First `fox_16.0` build completes; crypto closure audit in `build.sh` passes
+- [x] Boot to UI at 1080x2400, touch works (no explicit module list needed)
 - [x] Metadata (DE) decryption on first pass, no recovery restart loop
 - [x] CE unlock: PIN (user 0) on Infinity/HalcyonOS A17 - password/pattern same code path, still to spot-check
 - [x] Repeat decrypt after in-recovery restart - verified on stable (decrypts again, checkpoint marker survives)
-- [ ] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
+- [x] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
 - [x] fastbootd: live entry from UI, cold entry, `getvar`, fetch vendor_boot (flash untested)
 - [ ] Format Data via pending-format restart (DESTRUCTIVE - not yet executed on user data); checkpoint persistence verified via marker round-trip
 - [x] ADB sideload smoke package (update-binary ran to completion); real ROM OTA + slot switch untested
