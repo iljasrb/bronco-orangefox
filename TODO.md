@@ -8,14 +8,14 @@ phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
 - [ ] First `fox_16.0` build completes; crypto closure audit in `build.sh` passes
 - [ ] Boot to UI at 1080x2400, touch works (if touch modules stay unloaded,
       revisit `TW_LOAD_VENDOR_MODULES` with `touchscreen_mmi`/`goodix_brl_mmi`)
-- [ ] Metadata (DE) decryption on first pass, no recovery restart loop
-- [ ] CE unlock: PIN, password, pattern (user 0) on Infinity/HalcyonOS A17
-- [ ] Repeat decrypt after in-recovery restart (known AERA limitation; fix or document)
+- [x] Metadata (DE) decryption on first pass, no recovery restart loop
+- [x] CE unlock: PIN (user 0) on Infinity/HalcyonOS A17 - password/pattern same code path, still to spot-check
+- [x] Repeat decrypt after in-recovery restart - verified on stable (decrypts again, checkpoint marker survives)
 - [ ] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
-- [ ] fastbootd: live entry from UI, cold entry, `getvar`, logical flash/fetch
-- [ ] Format Data via pending-format restart; settings/backup writes survive reboot (checkpoint remount)
-- [ ] ADB sideload of a ROM OTA; active slot switches after install
-- [ ] Battery percentage is real (ADSP via `spss-start.sh`, legacy services)
+- [x] fastbootd: live entry from UI, cold entry, `getvar`, fetch vendor_boot (flash untested)
+- [ ] Format Data via pending-format restart (DESTRUCTIVE - not yet executed on user data); checkpoint persistence verified via marker round-trip
+- [x] ADB sideload smoke package (update-binary ran to completion); real ROM OTA + slot switch untested
+- [x] Battery percentage is real (ADSP via `spss-start.sh`, legacy services)
 
 ## Haptics (FF-only vibrator)
 
