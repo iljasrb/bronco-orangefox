@@ -317,7 +317,7 @@ missing_libs=$(for lib in "$recovery_root"/system/bin/qseecomd \
     [[ -e "$lib" ]] || continue
     for needed in $(readelf -dW "$lib" 2>/dev/null | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p'); do
         for dir in "$recovery_root/vendor/lib64" "$recovery_root/vendor/lib64/hw" \
-                "$recovery_root/system/lib64"; do
+                "$recovery_root/system/lib64" "$recovery_root/system/lib64/cnss"; do
             [ -e "$dir/$needed" ] && continue 2
         done
         printf '%s needs %s\n' "$(basename "$lib")" "$needed"
