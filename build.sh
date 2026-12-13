@@ -283,6 +283,10 @@ lunch twrp_bronco-bp2a-eng
 # /tmp/bronco/fox_env.sh. Bridge the two locations.
 mkdir -p "$fox_dir/out/target/product/bronco"
 cp /tmp/bronco/fox_env.sh "$fox_dir/out/target/product/bronco/fox_env.sh"
+# Fox Rust crates must be built by the pinned prebuilt toolchain, not a
+# host rustup rustc found via PATH (a version flip between builds poisons
+# the cargo cache with E0514 incompatible-crate errors).
+export RUSTC="$fox_dir/prebuilts/fox-rust/linux-x86/bin/rustc"
 mka -j"$jobs" adbd recoveryimage
 
 # The vendor TEE/WLAN userspace ships as a prebuilt closure in this tree; a
