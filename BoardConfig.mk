@@ -219,8 +219,11 @@ OF_FL_PATH1 := /sys/class/leds/led:torch_1
 OF_FL_PATH2 := /sys/class/leds/led:switch_1
 
 # WLAN in recovery (OrangeFox network UI + wpa_supplicant). The QCA6490
-# driver and firmware come from the vendor partitions; see docs/wifi.md.
+# driver and firmware come from the vendor partitions; see docs/wifi-support.md.
+# OF_WLAN_AP adds the SoftAP/hotspot backend (dnsmasq from the experimental
+# manifest); the QCA6490 is AP-capable, verify on device.
 OF_ENABLE_WLAN := 1
+OF_WLAN_AP := 1
 
 # OrangeFox features
 OF_ENABLE_ALL_PARTITION_TOOLS := 1

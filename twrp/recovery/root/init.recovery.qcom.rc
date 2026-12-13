@@ -258,20 +258,25 @@ service wlan-bootstrap /system/bin/sh /system/bin/wlan-start.sh
     disabled
     seclabel u:r:recovery:s0
 
-# TWRP's WLAN backend expects an init service called wpa_supplicant with the
-# control socket in /tmp/recovery/sockets (wlan.cpp), and starts it on demand by
-# setting sys.bronco.wlan.up=1. The block resets the property so the next Enable
-# fires again after a Disable.
-service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -c/system/etc/wifi/wpa_supplicant.conf -C/tmp/recovery/sockets -O/tmp/recovery/sockets
+# OrangeFox's WLAN backend (fox_wifi) expects an init service called
+# wpa_supplicant with the control socket in /tmp/recovery/sockets. On Enable
+# it sets sys.fox.wlan.up=1 and waits for init.svc.wpa_supplicant=running;
+# the block below runs the full bronco bring-up (wlan-start.sh, normally
+# already done by crypto-start after decrypt) which ends by starting this
+# service. The binary is the fox_16.0-new recovery supplicant, installed by
+# orangefox.mk to /vendor/bin/recovery/wpa_supplicant; do not prepend
+# /vendor/lib* to its library path (the vendor libbinder_ndk shadow broke
+# AIDL registration in the AERA tree this service was proven with).
+service wpa_supplicant /vendor/bin/recovery/wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -C/tmp/recovery/sockets -O/tmp/recovery/sockets
     class core
     user root
     group root inet net_admin net_raw wifi
-    # Do not prepend /vendor/lib*: the vendor libbinder_ndk shadows the system
-    # one and AIDL service registration fails ("Failed to initialize
-    # wpa_supplicant"). The binary lives in the recovery ramdisk and must link
-    # against its own system libraries.
     disabled
     seclabel u:r:recovery:s0
+
+on property:sys.fox.wlan.up=1
+    start wlan-bootstrap
+    setprop sys.fox.wlan.up 0
 
 on property:sys.bronco.wlan.up=1
     start wpa_supplicant

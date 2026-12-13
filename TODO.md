@@ -32,14 +32,16 @@ with `TW_SUPPORT_INPUT_AIDL_HAPTICS`. Fallback if the HAL proves too much:
 an FF branch in `vibrate()` as a clean patch. Verify button/keyboard
 haptics in the UI and that a missing device degrades silently.
 
-## WLAN backend alignment with fox_16.0
+## WLAN backend alignment with fox_16.0-new
 
-`wlan-start.sh` (AERA-proven, script-driven) is kept. Confirm against the
-fox_16.0 WLAN backend once `vendor/twrp` is synced: the OF "Start WLAN" tap
-sets `sys.fox.wlan.up=1`; add that trigger alongside `sys.bronco.wlan.up`
-in `init.recovery.qcom.rc` if the OF service name/state machine expects it,
-and confirm the OF connectivity test doesn't depend on `busybox ping`
-(the AERA native-probe patch has no OF counterpart yet).
+Resolved at the manifest level: this tree builds against
+`fox_16.0_experimental` (bootable/recovery, vendor/recovery and system/core
+from `fox_16.0-new`), whose Rust `fox_wifi` backend sets
+`sys.fox.wlan.up=1` and waits for `init.svc.wpa_supplicant`. The init rc
+now implements that trigger via `wlan-start.sh` and the
+`/vendor/bin/recovery/wpa_supplicant` service. Still to verify on device:
+scan/connect from the UI, factory MAC, hotspot (`OF_WLAN_AP`), and that a
+WLAN toggle cycle (backend `ctl.stop` + re-enable) restarts cleanly.
 
 ## TWRP alongside (phase 2)
 

@@ -1,25 +1,24 @@
 diff --git a/twrp.cpp b/twrp.cpp
-index 5579974..4001ea1 100644
+index ef5247d..a119093 100644
 --- a/twrp.cpp
 +++ b/twrp.cpp
-@@ -115,6 +115,12 @@ static void Decrypt_Page(bool SkipDecryption, bool datamedia) {
- static void process_fastbootd_mode() {
- 		LOGINFO("starting fastboot\n");
- 
-+		// bronco: vendor services pin /vendor and /vendor_dlkm for the whole
-+		// boot; Unmap_Super_Devices cannot destroy their dm tables while
-+		// mounted. Detach them lazily first (see release-mounts.sh).
-+		if (TWFunc::Path_Exists("/system/bin/release-mounts.sh"))
-+			TWFunc::Exec_Cmd("/system/bin/sh /system/bin/release-mounts.sh");
-+
- 		if (android::base::GetBoolProperty("ro.boot.dynamic_partitions", false)) {
- 			PartitionManager.Unmap_Super_Devices();
- 		}
+@@ -176,6 +176,11 @@ static bool process_fastbootd_mode(bool recovery_initialized) {
+   foxrpc_recording_shutdown();
+   PartitionManager.Disable_MTP();
+   if (!stop_usb()) return false;
++  // bronco: vendor services pin /vendor and /vendor_dlkm for the whole
++  // boot; Unmap_Super_Devices cannot destroy their dm tables while
++  // mounted. Detach them lazily first (see release-mounts.sh).
++  if (TWFunc::Path_Exists("/system/bin/release-mounts.sh"))
++    TWFunc::Exec_Cmd("/system/bin/sh /system/bin/release-mounts.sh");
+   if (android::base::GetBoolProperty("ro.boot.dynamic_partitions", false) &&
+       !PartitionManager.Unmap_Super_Devices(false)) {
+     LOGERR("Unable to release logical partitions for fastbootd.\n");
 diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
-index 3691a2f..47c800d 100755
+index 202ef4a..18e4d18 100755
 --- a/twrpinstall/twinstall.cpp
 +++ b/twrpinstall/twinstall.cpp
-@@ -376,6 +376,19 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
+@@ -330,6 +330,19 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
  	}
     }
  

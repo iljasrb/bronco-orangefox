@@ -1,11 +1,12 @@
 diff --git a/twrpinstall/adb_install.cpp b/twrpinstall/adb_install.cpp
-index 94798dbb..23cba3bf 100755
+index c5ef849..3420d4f 100755
 --- a/twrpinstall/adb_install.cpp
 +++ b/twrpinstall/adb_install.cpp
-@@ -141,6 +141,33 @@ static bool WriteStatusToFd(MinadbdCommandStatus status, int fd) {
+@@ -115,6 +115,34 @@ static bool WriteStatusToFd(MinadbdCommandStatus status, int fd) {
    return true;
  }
  
++
 +static bool StageSideloadPackage(const char* source, const char* destination) {
 +  android::base::unique_fd in(open(source, O_RDONLY | O_CLOEXEC));
 +  if (in < 0) {
@@ -36,15 +37,14 @@ index 94798dbb..23cba3bf 100755
  // Installs the package from FUSE. Returns the installation result and whether it should continue
  // waiting for new commands.
  static auto AdbInstallPackageHandler(int* result) {
-@@ -163,9 +190,23 @@ static auto AdbInstallPackageHandler(int* result) {
+@@ -143,8 +171,21 @@ static auto AdbInstallPackageHandler(int* result) {
          break;
        }
      }
 +    // The package is served through FUSE from the host. The zip installer and
 +    // update-binaries that shell out to unzip need real random access; reading
-+    // through the fuse channel aborts part-way (observed at ~48% of a 47 MB
-+    // installer, host sees "adb: failed to read command"). Stream the package
-+    // into tmpfs once and install from there.
++    // through the fuse channel aborts part-way. Stream the package into tmpfs
++    // once and install from there.
 +    std::string package_path = FUSE_SIDELOAD_HOST_PATHNAME;
 +    constexpr const char* kLocalPackage = "/tmp/sideload_package.zip";
 +    if (StageSideloadPackage(FUSE_SIDELOAD_HOST_PATHNAME, kLocalPackage)) {
@@ -53,11 +53,10 @@ index 94798dbb..23cba3bf 100755
 +    } else {
 +      LOG(ERROR) << "Could not stage the sideload package; installing from FUSE";
 +    }
-     int dummy = 0;
--    *result = TWinstall_zip(FUSE_SIDELOAD_HOST_PATHNAME, &dummy);
-+    *result = TWinstall_zip(package_path.c_str(), &dummy);
-     Fox_Post_Zip_Install(*result);
+     int wipe_cache = 0;
+-    *result = TWinstall_zip(FUSE_SIDELOAD_HOST_PATHNAME, &wipe_cache);
++    *result = TWinstall_zip(package_path.c_str(), &wipe_cache);
 +    if (package_path == kLocalPackage) unlink(kLocalPackage);
-     break;
-   }
- 
+     if (wipe_cache) {
+       gui_msg("zip_wipe_cache=One or more zip requested a cache wipe -- Wiping cache now.");
+       if (!PartitionManager.Wipe_By_Path("/cache")) *result = INSTALL_ERROR;
