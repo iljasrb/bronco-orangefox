@@ -9,6 +9,7 @@
 #include <android-base/logging.h>
 #include <android-base/properties.h>
 
+#include "gui/gui.hpp"
 #include "partitions.hpp"
 
 namespace {
@@ -88,6 +89,7 @@ class BroncoPartition final : public BasePartition {
         if (rc != 0) {
             return true;  // fall through: mkfs will fail with a clear error
         }
+        gui_warn("format_pending_restart=Format recorded. Recovery will restart to complete it - do not interrupt.");
         android::base::SetProperty("ctl.restart", "recovery");
         return false;
     }
