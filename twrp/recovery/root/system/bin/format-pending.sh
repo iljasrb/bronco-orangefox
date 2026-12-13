@@ -18,6 +18,14 @@ MARKER=$MNT/format-pending
 
 case "$1" in
 mark)
+    # Format_Data mounts /metadata (rw) before Wipe_Encryption for the VAB
+    # pending-merge check, and a second mount of the same block device
+    # fails EBUSY. Reuse the live mount when there is one.
+    if grep -q ' /metadata ' /proc/mounts; then
+        : > /metadata/format-pending || exit 1
+        sync
+        exit 0
+    fi
     mkdir -p $MNT
     mount -t ext4 -o rw $META $MNT || exit 1
     : > $MARKER || { umount $MNT; exit 1; }
