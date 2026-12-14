@@ -52,6 +52,8 @@ without the FOX layer. Scheduled after OrangeFox passes the matrix above.
 
 ## Known limitations to re-check here
 
+- Qualcomm Boot Control HAL ported from stable (GPT/UFS slot switching);
+  on-device ROM OTA slot-switch test on this variant is still pending
 - fastbootd `fetch` only allows `vendor_boot{,_a,_b}` (upstream AOSP hardcoded
   whitelist in `system/core/fastboot/device/commands.cpp`
   `kAllowedPartitions`): host-side `fastboot fetch boot_a|vbmeta_a|...` fails

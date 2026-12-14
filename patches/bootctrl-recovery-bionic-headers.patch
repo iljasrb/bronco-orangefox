@@ -1,0 +1,17 @@
+diff --git a/gpt-utils/Android.bp b/gpt-utils/Android.bp
+--- a/gpt-utils/Android.bp
++++ b/gpt-utils/Android.bp
+@@ -7,6 +7,13 @@ cc_library {
+     name: "libgptutils.qti",
+     export_include_dirs: ["."],
+     header_libs: ["generated_kernel_headers"],
++    target: {
++        recovery: {
++            // Bronco recovery has no kernel source checkout. Bionic ships
++            // the public Linux and SCSI BSG headers used by this library.
++            exclude_header_libs: ["generated_kernel_headers"],
++        },
++    },
+     recovery_available: true,
+     shared_libs: [
+         "libcutils",

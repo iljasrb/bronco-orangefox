@@ -6,6 +6,7 @@ patches were rewritten against OrangeFox's `twinstall.cpp`/`twrp.cpp`).
 
 | Patch | Repo | Why |
 |---|---|---|
+| `bootctrl-recovery-bionic-headers.patch` | hardware/qcom-caf/bootctrl | Use Bionic's UFS BSG headers when building the ramdisk without a kernel checkout |
 | `keystore2-strip-nonce-from-upgrade.patch` | system/security/keystore2 | A16 keystore2 passes the operation NONCE to `upgradeKey()`; the vendor TA rejects it (`INVALID_ARGUMENT`) and A17 `/data` never mounts |
 | `libhidl-recovery-passthrough-no-vintf-enforce.patch` | system/libhidl | Recovery resolves HIDL to passthrough; `ENFORCE_VINTF_MANIFEST` rejects the gatekeeper registration |
 | `fastbootd-hal-nonblocking.patch` | system/core | fastbootd blocked on absent health/fastboot HALs before USB bring-up; device vanished from the host |

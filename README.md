@@ -29,6 +29,10 @@ fastboot flash recovery_b out/target/product/bronco/OrangeFox-R12.0-Beta-bronco.
 fastboot reboot recovery
 ```
 
+The build wrapper syncs the pinned Qualcomm Boot Control HAL if the checkout
+lacks it. On Bronco, this service updates the GPT and UFS slot settings used
+by the bootloader during an OTA.
+
 Decryption works first-pass (PIN/password/pattern, user 0) on Android 17
 ROMs; Wi-Fi (QCA6490, factory MAC) works during installs. See
 `docs/bronco-device-notes.md` for hardware facts and `TODO.md` for open work.
