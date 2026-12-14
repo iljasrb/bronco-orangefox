@@ -46,6 +46,12 @@ without the FOX layer. Scheduled after OrangeFox passes the matrix above.
 
 ## Known limitations to re-check here
 
+- fastbootd `fetch` only allows `vendor_boot{,_a,_b}` (upstream AOSP hardcoded
+  whitelist in `system/core/fastboot/device/commands.cpp`
+  `kAllowedPartitions`): host-side `fastboot fetch boot_a|vbmeta_a|...` fails
+  even though the bootloader is unlocked and recovery adb is root. Patch our
+  fastbootd build to allow fetching regular partitions (boot/dtbo/vbmeta/
+  vendor_boot and slot suffixes at minimum) and verify from host
 - `fastboot -w` and `getvar partition-size:userdata` while userdata is mapped
 - Sideload restart behaviour (re-test on stable)
 - Metadata decrypt wedge after aborted experiments (recoverable via Android boot)
