@@ -38,4 +38,3 @@ Open work in priority order. Verify on device with the phone attached
 
 - WLAN: intentionally absent in stable (no backend in `fox_16.0`); use the
   `-new` tree for Wi-Fi
-- TWRP alongside: separate pristine sync, shared ramdisk overlay and patches
