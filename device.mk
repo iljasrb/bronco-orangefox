@@ -13,12 +13,11 @@ LOCAL_PATH := device/motorola/bronco
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_VIRTUAL_AB_OTA := true
 
-# fastbootd
-# The AOSP AIDL boot-control HAL reads /misc through libboot_control and lives
-# entirely on /system, so fastbootd does not need the vendor boot HAL (or a
-# mounted /vendor) to resolve the current slot.
+# The bootloader uses Qualcomm's GPT and UFS slot attributes. Keep its AIDL
+# HAL in the recovery ramdisk so OTA installation and fastbootd see the same
+# active slot, including with /vendor detached.
 PRODUCT_PACKAGES += \
-    android.hardware.boot-service.default_recovery \
+    android.hardware.boot-service.qti.recovery \
     android.hardware.fastboot@1.1-impl-mock \
     fastbootd
 
@@ -37,4 +36,4 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Device partition hooks (recovery/partition.cpp, format-data deferral).
 # Immediate expansion for the same deferred-+= reason as above.
-PRODUCT_SOONG_NAMESPACES := $(strip $(PRODUCT_SOONG_NAMESPACES) $(LOCAL_PATH))
+PRODUCT_SOONG_NAMESPACES := $(strip $(PRODUCT_SOONG_NAMESPACES) $(LOCAL_PATH) hardware/qcom-caf/bootctrl)

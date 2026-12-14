@@ -13,7 +13,9 @@ phone (`adb` in Android or recovery) and running `scripts/dev/capture-state.sh`.
 - [x] MTP over FunctionFS + adb at boot (no `OF_ADVANCED_SECURITY`)
 - [x] fastbootd: live entry from UI, cold entry, `getvar`, fetch vendor_boot (flash untested)
 - [x] Format Data in-session (AOSP discard + fresh metadata; no restart) - verified on device; Android recreates fs/keys on boot. Pending-restart path remains as fallback in format-pending.sh
-- [x] Real ROM OTA + slot switch: Infinity zip installs (engine + bronco patch switch active slot, BCAB/ABL confirm slot tried) but Infinity never boots on bronco — snapshot path, direct-write path, dirty and clean /data all bootloop/fall back; Halcyon zip via same paths boots fine. Suspect Infinity build itself (-2-10 base) vs firmware; stock-recovery sideload comparison pending
+- [x] Full Infinity OTA over Infinity via OrangeFox. Slot A booted and merged all five snapshots.
+- [x] Halcyon-to-Infinity full OTA via OrangeFox with the Qualcomm Boot Control HAL. The bootloader selected A and Infinity completed the snapshot merge. See [the OTA investigation](docs/ota-flash-failure-writeout.md).
+- [x] Clean stable source build (`fox_16.0`) includes the Qualcomm Boot Control HAL (`vendor.boot-qti` running, generic HAL absent); image flashed to both recovery slots and used for the Halcyon and Infinity OTA tests above.
 - [x] Battery percentage is real (ADSP via `spss-start.sh`, legacy services)
 
 ## Haptics (FF-only vibrator)
@@ -52,8 +54,9 @@ without the FOX layer. Scheduled after OrangeFox passes the matrix above.
   fails and update_engine overwrites the target slot directly — destroying the other
   slot's extents ("Slot B may be unbootable until update finishes!"). Verified on
   device 2026-12-14 (Halcyon B destroyed by Infinity direct write; Halcyon reflash
-  restored boot). Recovery should `mkdir -p /metadata/ota` (0750 system:system) with
-  /metadata mounted before running update_engine_sideload, and/or warn on direct path
+  restored boot). Initialize `/metadata/ota` (0750 root:system, matching Android init)
+  on mounted metadata before snapshot setup. Require an explicit choice before
+  a full OTA falls back to reusing the source slot's extents.
 - fastbootd `fetch` only allows `vendor_boot{,_a,_b}` (upstream AOSP hardcoded
   whitelist in `system/core/fastboot/device/commands.cpp`
   `kAllowedPartitions`): host-side `fastboot fetch boot_a|vbmeta_a|...` fails

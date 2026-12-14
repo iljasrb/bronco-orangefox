@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <project name="LineageOS/android_hardware_qcom_bootctrl"
+             path="hardware/qcom-caf/bootctrl"
+             remote="github"
+             revision="25092672e644459db328b43fd1c7c57cbff65c91"
+             upstream="refs/heads/lineage-24.0-caf"
+             clone-depth="1" />
+</manifest>

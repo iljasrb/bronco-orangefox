@@ -87,6 +87,16 @@ grep -qF 'name="bootable/Recovery" remote="OrangeFox" revision="fox_16.0"' \
 
 export LC_ALL=C
 
+bootctrl_project=hardware/qcom-caf/bootctrl
+if [[ ! -f "$fox_dir/$bootctrl_project/aidl/Android.bp" ]]; then
+    mkdir -p "$fox_dir/.repo/local_manifests"
+    cp "$root_dir/manifests/bronco-bootctrl.xml" "$fox_dir/.repo/local_manifests/"
+    if ! $sync_checkout && ! $patches_only; then
+        printf 'Syncing the Qualcomm boot-control HAL ...\n'
+        (cd "$fox_dir" && repo sync -c -d --no-clone-bundle --no-tags "$bootctrl_project")
+    fi
+fi
+
 if $sync_checkout; then
     if command -v repo >/dev/null 2>&1; then
         printf 'Syncing fox_16.0 checkout at %s ...\n' "$fox_dir"
@@ -236,6 +246,11 @@ hidl="$fox_dir/system/libhidl"
 core="$fox_dir/system/core"
 recovery_mod="$fox_dir/bootable/recovery"
 
+if [[ -f "$fox_dir/$bootctrl_project/gpt-utils/Android.bp" ]]; then
+    patch_repo "$fox_dir/$bootctrl_project" \
+        "$root_dir/patches/bootctrl-recovery-bionic-headers.patch" "" ""
+fi
+
 # A16 keystore2 sends the operation NONCE to KeyMint upgradeKey(); the vendor
 # TA rejects it with INVALID_ARGUMENT and A17-encrypted /data does not mount.
 patch_repo "$ks2" "$root_dir/patches/keystore2-strip-nonce-from-upgrade.patch" \
@@ -302,12 +317,6 @@ if $patches_only; then
 fi
 
 cd "$fox_dir"
-
-# Stale artifacts from earlier configurations are never pruned from the
-# recovery root: a duplicate boot-HAL manifest fragment (VintfObjectRecovery
-# merges every fragment).
-rm -f \
-    "out/target/product/bronco/recovery/root/system/etc/vintf/manifest/android.hardware.boot-service.qti.xml"
 
 export BUILD_USERNAME=orangefox
 export BUILD_HOSTNAME=orangefox
