@@ -32,6 +32,3 @@ Open work in priority order. Verify on device with the phone attached
   booting Android)
 - Secondary users / work profiles untested
 
-## Later
-
-- TWRP alongside: separate pristine sync, shared ramdisk overlay and patches
