@@ -14,7 +14,11 @@ readonly dest_tree="$fox_dir/device/motorola/bronco"
 
 jobs="$(nproc)"
 clean=false
-enable_ccache=false
+if command -v ccache >/dev/null 2>&1; then
+    enable_ccache=true
+else
+    enable_ccache=false
+fi
 patches_only=false
 sync_checkout=false
 
@@ -25,7 +29,8 @@ Usage: FOX_DIR=... $0 [options]
 Options:
   -j, --jobs N       Build with N jobs (default: $(nproc))
       --clean        Remove the fox_16.0 out/ tree before building
-      --ccache       Enable ccache when it is installed
+      --ccache       Enable ccache (default when installed)
+      --no-ccache    Disable ccache for this build
       --patches-only Install the device tree and apply patches, then stop
       --sync         Update the fox_16.0 checkout with repo sync first
   -h, --help         Show this help
@@ -44,6 +49,10 @@ while (($#)); do
             ;;
         --ccache)
             enable_ccache=true
+            shift
+            ;;
+        --no-ccache)
+            enable_ccache=false
             shift
             ;;
         --patches-only)
