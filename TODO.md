@@ -26,6 +26,12 @@ Open work in priority order. Verify on device with the phone attached
 - [ ] Fresh-metadata OTA: create `/metadata/ota` (0750 root:system) on
       mounted metadata before snapshot setup, and require a choice before
       a full OTA falls back to direct writes over the source slot
+- [x] Wipe after a ROM install: `Format_Data` merges the pending update
+      into the installed slot before touching /data (the recovery session
+      still runs from the old slot). Verified on device both directions
+      (Halcyon -> B, VoltageOS -> A) plus InfinityX with a recovery reboot
+      before the wipe; install also mirrors the recovery image into the
+      installed slot and Format Data lands on the completion page
 - [ ] fastbootd `fetch`: allow regular partitions beyond `vendor_boot*`
       (upstream whitelist in `system/core/fastboot/device/commands.cpp`)
 - [ ] `fastboot -w` and `getvar partition-size:userdata` while mapped

@@ -1,0 +1,34 @@
+diff --git a/gui/theme/portrait_hdpi/pages/universal.xml b/gui/theme/portrait_hdpi/pages/universal.xml
+index cfb3c6e22..1829e859d 100644
+--- a/gui/theme/portrait_hdpi/pages/universal.xml
++++ b/gui/theme/portrait_hdpi/pages/universal.xml
+@@ -432,6 +432,9 @@
+ 				<condition var1="tw_has_action2" var2="1"/>
+ 				<action function="%tw_action%">%tw_action_param%</action>
+ 				<action function="%tw_action2%">%tw_action2_param%</action>
++				<action function="set">tw_has_action2=0</action>
++				<action function="set">tw_action2=</action>
++				<action function="set">tw_action2_param=</action>
+ 			</action>
+ 		</page>
+ 
+diff --git a/gui/theme/portrait_hdpi/pages/wipe.xml b/gui/theme/portrait_hdpi/pages/wipe.xml
+index b8899de32..bf800d53f 100644
+--- a/gui/theme/portrait_hdpi/pages/wipe.xml
++++ b/gui/theme/portrait_hdpi/pages/wipe.xml
+@@ -56,6 +56,7 @@
+ 				<action function="set">tw_back=wipe</action>
+ 				<action function="set">tw_action=wipe</action>
+ 				<action function="set">tw_action_param=LIST</action>
++				<action function="set">tw_has_action2=0</action>
+ 				<action function="set">tw_text1={@wipe_sel_confirm}</action>
+ 				<action function="set">tw_action_text1={@advanced_wipe_hdr}</action>
+ 				<action function="set">tw_action_text2={@wiping_part}</action>
+@@ -190,6 +191,7 @@
+ 				<action function="set">tw_back=formatdata</action>
+ 				<action function="set">tw_action=wipe</action>
+ 				<action function="set">tw_action_param=DATAMEDIA</action>
++				<action function="set">tw_has_action2=0</action>
+ 				<action function="set">tw_action_text1={@factory_reset_hdr}</action>
+ 				<action function="set">tw_action_text2={@formatting_data}</action>
+ 				<action function="set">tw_complete_text1={@format_data_complete}</action>

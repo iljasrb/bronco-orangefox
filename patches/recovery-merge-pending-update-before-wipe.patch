@@ -1,0 +1,156 @@
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index b6d2a860b..d6f4ea003 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -61,6 +61,9 @@
+ #include <libgsi/libgsi.h>
+ #include <liblp/builder.h>
+ #include <libsnapshot/snapshot.h>
++// libsnapshot does not export its concrete DeviceInfo; the pending-merge helper
++// below delegates to it so only the slot suffix differs from a normal manager.
++#include "../../system/core/fs_mgr/libsnapshot/device_info.h"
+ #include "variables.h"
+ #include "twcommon.h"
+ #include "partitions.hpp"
+@@ -4893,6 +4896,19 @@ bool TWPartitionManager::Unmap_Super_Devices() {
+ }
+ 
+ bool TWPartitionManager::Check_Pending_Merges() {
++	// An update installed by this slot lives in the other slot. Merging it needs
++	// the snapshot devices, so it has to run before Unmap_Super_Devices().
++	switch (Merge_Pending_Update()) {
++		case 1:
++			LOGINFO("Pending update merged into the installed slot\n");
++			return true;
++		case -1:
++			gui_msg(Msg(msg::kError, "merge_pending_update_failed=Unable to merge the pending update. Decrypt data and try again."));
++			return false;
++		default:
++			break;
++	}
++
+ 	auto sm = android::snapshot::SnapshotManager::NewForFirstStageMount();
+ 	if (!sm) {
+ 		LOGERR("Unable to call snapshot manager\n");
+@@ -4918,6 +4934,109 @@ bool TWPartitionManager::Check_Pending_Merges() {
+ 	return true;
+ }
+ 
++// libsnapshot derives every slot decision from the slot the device booted from.
++// A ROM zip installs into the inactive slot and switches the bootloader to it,
++// but the running recovery session still belongs to the old slot. This wrapper
++// presents the installed slot as the current one so libsnapshot can merge the
++// update before a data wipe destroys its CoW images.
++class OtherSlotDeviceInfo : public android::snapshot::SnapshotManager::IDeviceInfo {
++  public:
++	OtherSlotDeviceInfo(const std::string& booted_slot, const std::string& target_slot)
++		: booted_slot_(booted_slot), target_slot_(target_slot) {}
++
++	std::string GetMetadataDir() const override { return info_.GetMetadataDir(); }
++	std::string GetSlotSuffix() const override { return target_slot_; }
++	std::string GetOtherSlotSuffix() const override { return booted_slot_; }
++	const android::fs_mgr::IPartitionOpener& GetPartitionOpener() const override {
++		return info_.GetPartitionOpener();
++	}
++	std::string GetSuperDevice(uint32_t slot) const override { return info_.GetSuperDevice(slot); }
++	bool IsOverlayfsSetup() const override { return info_.IsOverlayfsSetup(); }
++	bool SetBootControlMergeStatus(MergeStatus status) override {
++		return info_.SetBootControlMergeStatus(status);
++	}
++	bool SetActiveBootSlot(unsigned int slot) override { return info_.SetActiveBootSlot(slot); }
++	bool SetSlotAsUnbootable(unsigned int slot) override {
++		return info_.SetSlotAsUnbootable(slot);
++	}
++	bool IsRecovery() const override { return info_.IsRecovery(); }
++	bool IsFirstStageInit() const override { return false; }
++	std::unique_ptr<IImageManager> OpenImageManager() const override {
++		return info_.OpenImageManager();
++	}
++	android::dm::IDeviceMapper& GetDeviceMapper() override { return info_.GetDeviceMapper(); }
++	bool IsTempMetadata() const override { return info_.IsTempMetadata(); }
++
++  private:
++	android::snapshot::DeviceInfo info_;
++	std::string booted_slot_;
++	std::string target_slot_;
++};
++
++// Returns 0 when there is nothing to merge, 1 after a successful merge and -1
++// when a pending update exists but cannot be merged.
++int TWPartitionManager::Merge_Pending_Update() {
++	const std::string booted_slot = android::base::GetProperty("ro.boot.slot_suffix", "");
++	if (booted_slot.empty())
++		return 0;
++
++	// snapshot-boot records the slot that started the update. Only such an
++	// update has CoW images that the booted slot cannot use.
++	std::string installing_slot;
++	if (!android::base::ReadFileToString("/metadata/ota/snapshot-boot", &installing_slot))
++		return 0;
++	installing_slot = android::base::Trim(installing_slot);
++	if (installing_slot.empty() || installing_slot != booted_slot)
++		return 0;
++
++	auto sm = android::snapshot::SnapshotManager::New();
++	if (!sm) {
++		LOGERR("Unable to create snapshot manager to check for a pending update\n");
++		return 0;
++	}
++	const auto state = sm->GetUpdateState();
++	if (state == android::snapshot::UpdateState::None ||
++	    state == android::snapshot::UpdateState::Initiated) {
++		return 0;
++	}
++
++	const std::string target_slot = booted_slot == "_a" ? "_b" : "_a";
++	LOGINFO("Pending snapshot update for slot %s found while booted from %s\n",
++		target_slot.c_str(), booted_slot.c_str());
++
++	// The CoW images live on /data and can only be read while it is mounted.
++	if (!Is_Mounted_By_Path("/data") && !Mount_By_Path("/data", false)) {
++		LOGERR("Unable to mount /data; cannot merge the pending update\n");
++		return -1;
++	}
++
++	// A wipe destroys the CoW images, so merge forward instead of rolling the
++	// boot slot back. This is the indicator AOSP writes when a wipe is queued.
++	if (!TWFunc::Path_Exists("/metadata/ota/allow-forward-merge") &&
++	    !android::base::WriteStringToFile("1", "/metadata/ota/allow-forward-merge")) {
++		LOGERR("Unable to allow the forward merge\n");
++		return -1;
++	}
++
++	auto target_sm = android::snapshot::SnapshotManager::New(
++		new OtherSlotDeviceInfo(booted_slot, target_slot));
++	if (!target_sm) {
++		LOGERR("Unable to create snapshot manager for slot %s\n", target_slot.c_str());
++		return -1;
++	}
++	auto callback = [&]() -> void {
++		double progress;
++		target_sm->GetUpdateState(&progress);
++		LOGINFO("waiting for merge into slot %s: %.2f\n", target_slot.c_str(), progress);
++	};
++	if (!target_sm->HandleImminentDataWipe(callback)) {
++		LOGERR("Unable to merge the pending update into slot %s\n", target_slot.c_str());
++		return -1;
++	}
++	LOGINFO("Merged the pending update into slot %s\n", target_slot.c_str());
++	return 1;
++}
++
+ void TWPartitionManager::Check_UsbOtg_Status() {
+ 	static bool mtp_was_enabled;
+ 	static bool usbotg_mounted = false;
+diff --git a/partitions.hpp b/partitions.hpp
+index ea1f80b03..3954cd4c0 100644
+--- a/partitions.hpp
++++ b/partitions.hpp
+@@ -444,6 +444,7 @@ public:
+ 	void Unlock_Block_Partitions();                                           // Unlock all block devices after update_engine runs
+ 	bool Unmap_Super_Devices();                                               // Unmap super devices in TWRP
+ 	bool Check_Pending_Merges();                                              // Check and run pending merges on data for VAB devices
++	int Merge_Pending_Update();                                               // Merge an update installed by this slot before wiping data
+ 	bool Disable_AVB2(bool Display_Info);                                     // Disable AVB2.0 in vbmeta/vbmeta_system
+ 	void Check_UsbOtg_Status();						  // Checks if usb_otg is connected
+ 	std::pair<string, string> Get_Partition_Checksums(TWPartition* twrpPart); // Generates and returns the SHA-256 checksum for the specified partition

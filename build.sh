@@ -14,7 +14,11 @@ readonly dest_tree="$fox_dir/device/motorola/bronco"
 
 jobs="$(nproc)"
 clean=false
-enable_ccache=false
+if command -v ccache >/dev/null 2>&1; then
+    enable_ccache=true
+else
+    enable_ccache=false
+fi
 patches_only=false
 sync_checkout=false
 
@@ -25,7 +29,8 @@ Usage: FOX_DIR=... $0 [options]
 Options:
   -j, --jobs N       Build with N jobs (default: $(nproc))
       --clean        Remove the fox_16.0 out/ tree before building
-      --ccache       Enable ccache when it is installed
+      --ccache       Enable ccache (default when installed)
+      --no-ccache    Disable ccache for this build
       --patches-only Install the device tree and apply patches, then stop
       --sync         Update the fox_16.0 checkout with repo sync first
   -h, --help         Show this help
@@ -44,6 +49,10 @@ while (($#)); do
             ;;
         --ccache)
             enable_ccache=true
+            shift
+            ;;
+        --no-ccache)
+            enable_ccache=false
             shift
             ;;
         --patches-only)
@@ -297,6 +306,30 @@ patch_repo "$recovery_mod" \
 patch_repo "$recovery_mod" \
     "$root_dir/patches/twinstall-switch-slot-after-ota.patch" \
     twrpinstall/twinstall.cpp 'switching active slot to'
+
+# A ROM zip installs into the inactive slot, but recovery keeps running from
+# the old slot. A wipe there must merge the update into the installed slot
+# first, otherwise /data and its CoW images die while the target slot keeps
+# new boot images over the dynamic partitions of the old ROM.
+patch_repo "$recovery_mod" \
+    "$root_dir/patches/recovery-merge-pending-update-before-wipe.patch" \
+    partitionmanager.cpp 'Merge_Pending_Update'
+
+# libsnapshot compiles DeviceInfo with an extra HAL member behind
+# LIBSNAPSHOT_USE_HAL (all of its modules build with it). Recovery includes the
+# same header and constructs the class, so it must see the same layout, or it
+# allocates a smaller object than the library initializes.
+patch_repo "$recovery_mod" \
+    "$root_dir/patches/recovery-snapshot-hal-layout.patch" \
+    Android.mk 'LIBSNAPSHOT_USE_HAL'
+
+# A twrp CLI command leaves tw_has_action2=1 with a "return to previous page"
+# action2 behind. The wipe pages never reset it, so Format Data fired that
+# stale action2 after completion and landed on the file manager instead of
+# the wipe-complete page. Clear it on the wipe entries and after use.
+patch_repo "$recovery_mod" \
+    "$root_dir/patches/recovery-wipe-clear-stale-action2.patch" \
+    "" ""
 
 # make_f2fs leaves userdata checkpoint-disabled, so recovery writes (settings,
 # backups) were rolled back on the next boot.

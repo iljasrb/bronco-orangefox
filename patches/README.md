@@ -14,7 +14,10 @@ against stable `bootable/recovery` (classic gui) sources.
 | `recovery-brightness-log-throttle.patch` | bootable/recovery | `Set_Brightness` logged every fade frame |
 | `recovery-sideload-stage-package.patch` | bootable/recovery | FUSE sideload has no random access; stage the package in tmpfs first |
 | `recovery-release-vendor-mounts.patch` | bootable/recovery | Vendor services pin `/vendor`; lazily release it before installs and before the live fastbootd unmap |
-| `twinstall-switch-slot-after-ota.patch` | bootable/recovery | Switch the active slot after a successful A/B zip install (update_engine does this itself, the zip path didn't) |
+| `twinstall-switch-slot-after-ota.patch` | bootable/recovery | Switch the active slot after a successful A/B zip install (update_engine does this itself, the zip path didn't); allow the forward merge on a later wipe and mirror the running recovery image into the installed slot |
+| `recovery-merge-pending-update-before-wipe.patch` | bootable/recovery | A wipe in the session that installed the update must merge it into the installed slot first instead of destroying the CoW images under the new boot images |
+| `recovery-snapshot-hal-layout.patch` | bootable/recovery | Recovery must see the same `LIBSNAPSHOT_USE_HAL` `DeviceInfo` layout as the libsnapshot modules it links |
+| `recovery-wipe-clear-stale-action2.patch` | bootable/recovery | Clear a leftover `tw_has_action2` (from twrp CLI commands) so Format Data reaches the completion page instead of a stale page |
 | `recovery-userdata-checkpoint.patch` | bootable/recovery | `make_f2fs` leaves userdata checkpoint-disabled; recovery writes were rolled back. Remount `/data` with `checkpoint=enable` once per process |
 
 ## AERA patches deliberately not ported

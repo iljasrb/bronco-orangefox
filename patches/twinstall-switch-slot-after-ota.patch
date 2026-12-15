@@ -1,8 +1,16 @@
 diff --git a/twrpinstall/twinstall.cpp b/twrpinstall/twinstall.cpp
-index 3691a2f..47c800d 100755
+index 3691a2f10..3ee1abdd7 100755
 --- a/twrpinstall/twinstall.cpp
 +++ b/twrpinstall/twinstall.cpp
-@@ -466,6 +479,16 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
+@@ -41,6 +41,7 @@
+ #include <cutils/properties.h>
+ 
+ #include <android-base/unique_fd.h>
++#include <android-base/file.h>
+ 
+ #include "twcommon.h"
+ #include "mtdutils/mounts.h"
+@@ -466,6 +480,36 @@ int TWinstall_zip(const char *path, int *wipe_cache, bool check_for_digest)
  				PartitionManager.Prepare_All_Super_Volumes();
  				gui_warn("mount_vab_partitions=Devices on super may not mount until after rebooting recovery.");
  			}
@@ -15,6 +23,26 @@ index 3691a2f..47c800d 100755
 +				    PartitionManager.Get_Active_Slot_Display() == "A" ? "B" : "A";
 +				LOGINFO("bronco install: switching active slot to %s\n", installed.c_str());
 +				PartitionManager.Set_Active_Slot(installed);
++				// A data wipe after install must merge the update forward
++				// instead of dropping it, or the new boot images end up over
++				// the dynamic partitions of the old ROM. /metadata is often
++				// unmounted by the installer, so mount it first.
++				PartitionManager.Mount_By_Path("/metadata", true);
++				if (!android::base::WriteStringToFile("1", "/metadata/ota/allow-forward-merge"))
++					LOGERR("bronco install: unable to write forward merge indicator\n");
++				// The ROM wrote its own recovery image into the slot we just
++				// switched to, so this is the only slot that still has
++				// OrangeFox. Copy the running image into the installed slot,
++				// like the GUI reflash path does, so that rebooting to recovery
++				// never lands in the ROM's stock recovery. Only devices with a
++				// dedicated recovery partition can be mirrored this way.
++				if (PartitionManager.Find_Partition_By_Path("/recovery")) {
++					twrpRepacker repacker;
++					if (!repacker.Flash_Current_Twrp())
++						LOGERR("bronco install: unable to mirror the recovery image\n");
++				} else {
++					LOGINFO("bronco install: no recovery partition; not mirroring\n");
++				}
 +			}
  			gui_warn("flash_ab_reboot=To flash additional zips, please reboot recovery to switch to the updated slot.");
  		} else {
