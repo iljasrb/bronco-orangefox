@@ -343,6 +343,14 @@ patch_repo "$recovery_mod" "$root_dir/patches/recovery-userdata-checkpoint.patch
 patch_repo "$recovery_mod" "$root_dir/patches/format-data-inplace-discard.patch" \
     partition.cpp 'format-done'
 
+# Backing up Internal Storage onto itself was refused outright (DJ9 check in
+# RunBackup). Behind the board flag FOX_ALLOW_INTERNAL_BACKUP: exclude the
+# destination Fox tree from the archive so tar cannot archive the backup while
+# writing it, refresh the size estimates before the free-space check, and warn
+# on screen and in the log.
+patch_repo "$recovery_mod" "$root_dir/patches/recovery-allow-internal-backup.patch" \
+    partitionmanager.cpp 'FOX_ALLOW_INTERNAL_BACKUP'
+
 
 if $patches_only; then
     printf 'Device tree installed and patches applied; stopping before the build.\n'

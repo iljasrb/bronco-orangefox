@@ -238,3 +238,10 @@ OF_ENABLE_ALL_PARTITION_TOOLS := 1
 OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true
+
+# Allow backing up Internal Storage onto itself (patches/
+# recovery-allow-internal-backup.patch). The destination Fox tree is excluded
+# from the archive so the backup cannot archive itself, size estimates are
+# refreshed before the free-space check, and a warning is shown on screen and
+# in the log. Without the flag RunBackup aborts such backups (DJ9 check).
+FOX_ALLOW_INTERNAL_BACKUP := true

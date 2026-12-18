@@ -19,6 +19,7 @@ against stable `bootable/recovery` (classic gui) sources.
 | `recovery-snapshot-hal-layout.patch` | bootable/recovery | Recovery must see the same `LIBSNAPSHOT_USE_HAL` `DeviceInfo` layout as the libsnapshot modules it links |
 | `recovery-wipe-clear-stale-action2.patch` | bootable/recovery | Clear a leftover `tw_has_action2` (from twrp CLI commands) so Format Data reaches the completion page instead of a stale page |
 | `recovery-userdata-checkpoint.patch` | bootable/recovery | `make_f2fs` leaves userdata checkpoint-disabled; recovery writes were rolled back. Remount `/data` with `checkpoint=enable` once per process |
+| `recovery-allow-internal-backup.patch` | bootable/recovery | Behind board flag `FOX_ALLOW_INTERNAL_BACKUP`: allow Internal Storage backups onto itself — exclude the destination Fox tree from the archive (no self-archiving), refresh size estimates before the free-space check, warn on screen and in the log |
 
 ## AERA patches deliberately not ported
 

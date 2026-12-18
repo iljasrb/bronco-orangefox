@@ -1,0 +1,98 @@
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -1289,6 +1289,52 @@
+ 	LOGINFO("Calculating backup details...\n");
+ 	DataManager::GetValue("tw_backup_list", Backup_List);
+ 	LOGINFO("Backup_List: %s\n", Backup_List.c_str());
++#ifdef FOX_ALLOW_INTERNAL_BACKUP
++	// Board flag FOX_ALLOW_INTERNAL_BACKUP: allow backing up Internal Storage
++	// onto itself. The destination then lives inside the tree being archived,
++	// so the destination Fox tree must be excluded from the archive (otherwise
++	// tar would archive the backup while writing it), the size estimates the
++	// free-space check below relies on must be refreshed, and the user must be
++	// warned on screen and in the log.
++	{
++		string current_storage = DataManager::GetCurrentStoragePath();
++		TWPartition* storage_part = Find_Partition_By_Path(current_storage);
++		bool dest_on_internal = storage_part != NULL && storage_part->Has_Data_Media &&
++			!current_storage.empty() &&
++			part_settings.Backup_Folder.compare(0, current_storage.size(), current_storage) == 0;
++		bool internal_source = false;
++		std::vector<TWPartition*> selected;
++		size_t fs = 0, fe = Backup_List.find(";", fs);
++		while (fe != string::npos && fs < Backup_List.size()) {
++			string entry = Backup_List.substr(fs, fe - fs);
++			TWPartition* ep = Find_Partition_By_Path(entry);
++			if (ep != NULL) {
++				selected.push_back(ep);
++				if (strstr(entry.c_str(), "/storage") || strstr(entry.c_str(), "/data/media")) {
++					internal_source = true;
++					if (dest_on_internal) {
++						// The destination lives inside this partition's tree:
++						// exclude the Fox backup tree (traversed form) so tar
++						// cannot archive the backup while writing it.
++						ep->backup_exclusions.add_absolute_dir(ep->Backup_Path + "/Fox");
++						LOGINFO("Internal storage backup onto itself: excluding '%s' from the archive\n", (ep->Backup_Path + "/Fox").c_str());
++					}
++				}
++			}
++			fs = fe + 1;
++			fe = Backup_List.find(";", fs);
++		}
++		if (dest_on_internal && internal_source) {
++			// Refresh the estimates the calculation loop and the free-space
++			// check below rely on; they go stale between page render and start.
++			for (size_t i = 0; i < selected.size(); i++)
++				selected[i]->Update_Size(false);
++			if (storage_part != NULL)
++				storage_part->Update_Size(false); // fresh Free for the check below
++			gui_msg(Msg(msg::kWarning, "fox_internal_self_backup=Backing up Internal Storage onto itself: the Fox backup folder is excluded from the archive. Move the backup off the device when it finishes."));
++		}
++	}
++#endif
+ 	if (!Backup_List.empty()) {
+ 		end_pos = Backup_List.find(";", start_pos);
+ 		while (end_pos != string::npos && start_pos < Backup_List.size()) {
+@@ -1392,9 +1438,16 @@
+         	{ 
+           	   if (strstr(part_settings.Backup_Folder.c_str(), "data/media/0"))
+              		{
++#ifdef FOX_ALLOW_INTERNAL_BACKUP
++                	   // Allowed on this build: the destination Fox tree is excluded from the
++                	   // archive (pre-backup block above); keep a fallback exclusion here in
++                	   // case that detection did not fire.
++                	   part_settings.Part->backup_exclusions.add_absolute_dir(part_settings.Part->Backup_Path + "/Fox");
++#else
+                 	   gui_err("fox_internal_fatal_i1=OrangeFox: FATAL ERROR! You cannot backup Internal Storage onto itself!");
+                 	   gui_err("fox_internal_fatal_i2=You MUST change the backup destination to MicroSD/USB-OTG.");
+                 	   return false;
++#endif
+              		} 
+              		   else gui_msg("fox_internal_q1=OrangeFox - Internal Storage - take care!");
+         	}
+--- a/Android.mk
++++ b/Android.mk
+@@ -469,6 +469,13 @@
+ else
+     LOCAL_CFLAGS += -DTW_EXCLUDE_ENCRYPTED_BACKUPS
+ endif
++# Board flag FOX_ALLOW_INTERNAL_BACKUP (device BoardConfig): allow backing up
++# Internal Storage onto itself. partitionmanager.cpp then excludes the
++# destination Fox tree from the archive, refreshes the size estimates before
++# the free-space check and warns on screen and in the log.
++ifeq ($(FOX_ALLOW_INTERNAL_BACKUP),true)
++    LOCAL_CFLAGS += -DFOX_ALLOW_INTERNAL_BACKUP
++endif
+ ifeq ($(TARGET_RECOVERY_QCOM_RTC_FIX),)
+   ifneq ($(filter msm8226 msm8x26 msm8610 msm8974 msm8x74 msm8084 msm8x84 apq8084 msm8909 msm8916 msm8992 msm8994 msm8952 msm8996 msm8937 msm8953 msm8998,$(TARGET_BOARD_PLATFORM)),)
+     LOCAL_CFLAGS += -DQCOM_RTC_FIX
+--- a/gui/theme/common/languages/en.xml
++++ b/gui/theme/common/languages/en.xml
+@@ -808,6 +808,7 @@
+ 		<string name="fox_internal_fatal_i1">OrangeFox: FATAL ERROR! You cannot backup Internal Storage onto itself!</string>
+ 		<string name="fox_internal_fatal_i2">You MUST change the backup destination to MicroSD/USB-OTG.</string>
+ 		<string name="fox_internal_q1">OrangeFox - Internal Storage - take care!</string>
++		<string name="fox_internal_self_backup">Backing up Internal Storage onto itself: the Fox backup folder is excluded from the archive. Move the backup off the device when it finishes.</string>
+ 
+ 		<string name="copy_kernel_log">Copied kernel log to {1}</string>
+ 		<string name="copy_logcat">Copied logcat to {1}</string>
